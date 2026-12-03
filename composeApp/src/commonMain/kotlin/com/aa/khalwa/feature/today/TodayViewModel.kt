@@ -2,20 +2,71 @@ package com.aa.khalwa.feature.today
 
 import androidx.lifecycle.viewModelScope
 import com.aa.khalwa.core.mvi.MviViewModel
-import kotlinx.coroutines.delay
+import com.aa.khalwa.data.PlanRepository
+import com.aa.khalwa.data.Stop
+import com.aa.khalwa.data.StreakCalculator
+import com.aa.khalwa.data.UserRepository
+import com.aa.khalwa.data.todayLocalDate
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDate
 
-class TodayViewModel : MviViewModel<TodayState, TodayIntent, TodayEffect>(TodayState()) {
+class TodayViewModel(
+    private val plan: PlanRepository,
+    private val user: UserRepository,
+) : MviViewModel<TodayState, TodayIntent, TodayEffect>(TodayState()) {
     init { onIntent(TodayIntent.Load) }
 
     override fun handle(intent: TodayIntent) {
         when (intent) {
             TodayIntent.Load -> viewModelScope.launch {
                 setState { copy(loading = true, error = false) }
-                delay(400) // TODO: Katameros + UserRepository
-                setState { copy(loading = false, stopRef = "مرقس ١: ١٤–٢٠", stopTitle = "يسوع بيدعو أول تلاميذه", minutes = 3, weekDone = 1, weekGoal = 3) }
+                try {
+                    val today = todayLocalDate()
+                    val result = withContext(Dispatchers.IO) { loadData(today) }
+                    if (result.stop == null) {
+                        setState { copy(loading = false, error = true) }
+                    } else {
+                        setState {
+                            copy(
+                                loading = false,
+                                stopRef = result.stop.ref,
+                                stopTitle = result.stop.title,
+                                minutes = result.stop.minutes,
+                                weekDone = result.weekDone,
+                                weekGoal = result.weekGoal,
+                                totalGoalWeeks = result.totalGoalWeeks,
+                                todayDone = result.todayDone,
+                            )
+                        }
+                    }
+                } catch (_: Exception) {
+                    setState { copy(loading = false, error = true) }
+                }
             }
             TodayIntent.StartStop -> emit(TodayEffect.OpenReader(state.value.stopRef))
         }
     }
+
+    private suspend fun loadData(today: LocalDate): LoadResult {
+        val completed = user.completedDays()
+        val todayStr = today.toString()
+        val todayDone = user.isDayDone(todayStr)
+        val stopIndex = if (todayDone) (completed.size - 1).coerceAtLeast(0) else completed.size
+        val stop = plan.stopAt(stopIndex)
+        val goal = user.weekGoal()
+        val weekDone = StreakCalculator.weekDone(completed, today)
+        val totalGoalWeeks = StreakCalculator.totalGoalWeeks(completed, goal, today)
+        return LoadResult(stop, weekDone, goal, totalGoalWeeks, todayDone)
+    }
+
+    private data class LoadResult(
+        val stop: Stop?,
+        val weekDone: Int,
+        val weekGoal: Int,
+        val totalGoalWeeks: Int,
+        val todayDone: Boolean,
+    )
 }

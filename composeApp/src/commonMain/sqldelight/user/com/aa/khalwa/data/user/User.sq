@@ -22,6 +22,15 @@ CREATE TABLE setting (
 selectDays:
 SELECT * FROM reading_day ORDER BY day DESC;
 
+countAllDays:
+SELECT COUNT(*) FROM reading_day;
+
+getDayEntry:
+SELECT * FROM reading_day WHERE day = ?;
+
+countDaysInRange:
+SELECT COUNT(*) FROM reading_day WHERE day >= ? AND day <= ?;
+
 markDay:
 INSERT OR REPLACE INTO reading_day(day, book_id, chapter, completed_at) VALUES (?, ?, ?, ?);
 

@@ -1,0 +1,20 @@
+package com.aa.khalwa.data
+
+import kotlinx.datetime.LocalDate
+import platform.Foundation.NSCalendar
+import platform.Foundation.NSDate
+
+actual fun todayLocalDate(): LocalDate {
+    val cal = NSCalendar.currentCalendar
+    val components = cal.components(
+        platform.Foundation.NSCalendarUnitYear or
+            platform.Foundation.NSCalendarUnitMonth or
+            platform.Foundation.NSCalendarUnitDay,
+        fromDate = NSDate(),
+    )
+    return LocalDate(
+        components.year.toInt(),
+        components.month.toInt(),
+        components.day.toInt(),
+    )
+}

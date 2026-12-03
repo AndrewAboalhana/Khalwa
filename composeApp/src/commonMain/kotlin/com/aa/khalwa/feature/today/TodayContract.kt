@@ -11,6 +11,8 @@ data class TodayState(
     val minutes: Int = 0,
     val weekDone: Int = 0,
     val weekGoal: Int = 3,
+    val totalGoalWeeks: Int = 0,
+    val todayDone: Boolean = false,
     val error: Boolean = false,
 ) : UiState
 

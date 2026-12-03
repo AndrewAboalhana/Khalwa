@@ -17,6 +17,7 @@ Done in the planning chat:
 
 ## 3. Immediate next step (do this first)
 Task board: **TASKS.md** (24 tasks, everything in scope, nothing dropped or postponed). T1–T10 are the Android MVP; T11–T24 follow immediately. Follow it in order and tick items as you finish them.
+**When a task is fully done** (build passes, committed): change its `- [ ]` to `- [x]` in TASKS.md and include that change in the same commit.
 1. `./gradlew :composeApp:assembleDebug`. Fix whatever breaks. Likely culprits: versions in `gradle/libs.versions.toml` (Kotlin 2.3.0, CMP 1.10.0, AGP 8.11.2, Gradle 8.14.3, SQLDelight 2.1.0, Koin 4.1.1, Ktor 3.3.1, lifecycle 2.9.4, navigation 2.9.2 were picked from docs, not verified together), SQLDelight multi-database `srcDirs.setFrom(...)`, the variable-font `Font(..., variationSettings)` call in `Type.kt`, and the `Res` import (`com.aa.khalwa.resources`).
 2. Run on an emulator, confirm Today screen + tab bar render RTL with Cairo.
 3. Push to GitHub (public repo = free macOS runners). Check CI: Android APK, iOS simulator screenshot, unsigned IPA. Fix CI failures.

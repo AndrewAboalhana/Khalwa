@@ -2,6 +2,7 @@ package com.aa.khalwa.di
 
 import com.aa.khalwa.data.BibleRepository
 import com.aa.khalwa.data.DriverFactory
+import com.aa.khalwa.data.PlanRepository
 import com.aa.khalwa.data.UserRepository
 import com.aa.khalwa.data.content.ContentDatabase
 import com.aa.khalwa.data.user.UserDatabase
@@ -19,6 +20,7 @@ val appModule = module {
     single { UserDatabase(get<DriverFactory>().user()) }
     single { BibleRepository(get()) }
     single { UserRepository(get()) }
+    single { PlanRepository() }
     viewModelOf(::TodayViewModel)
 }
 
