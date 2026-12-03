@@ -1,4 +1,4 @@
-package com.aa.khalwa.designsystem.theme
+﻿package com.aa.khalwa.designsystem.theme
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -32,7 +32,7 @@ fun amiriFamily(): FontFamily = FontFamily(Font(Res.font.amiri_regular, FontWeig
 @Immutable
 class KhalwaTypography(
     ui: FontFamily = FontFamily.Default,
-    scripture: FontFamily = FontFamily.Serif,
+    val scripture: FontFamily = FontFamily.Serif,
 ) {
     val heroNumber = TextStyle(fontFamily = ui, fontSize = 72.sp, lineHeight = 72.sp, fontWeight = FontWeight.ExtraBold)
     val titleL = TextStyle(fontFamily = ui, fontSize = 28.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold)

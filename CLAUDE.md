@@ -48,6 +48,9 @@ Figma file key `0mjQG3GEpj03PM3TuhZCw7` ("خلوة — أول ٦ شاشات"), p
 Also in Claude Design: Design System artifact `f8ded52c-fdaf-4b45-a382-5a5ac9f6e78c`, interactive canvas `3e912915-bfbe-4aab-8c37-cb013538c0fd` (first 6 screens only, not mirrored for the later states).
 Tokens: `docs/tokens.json` (light bg #FBF4E6, ink #173F57, brand #2B7A8C, gold #F6C65B, deep #173F57, growth #35704F, alert #B4432F; dark variants included). Radii 14/22/30/pill, spacing 4/8/12/16/24/32, shadow-card 0 8 24 rgba(23,63,87,.10).
 Known nits: Figma time text "٩:٠٠ م" shows wrong bidi order; Journey-empty hero shows "0" (Arabic zero glyph looked like a square); verse text in designs is **sample text from memory** (real text comes from the Van Dyck DB); numbers are placeholders; dark theme screens not drawn; tab icons are inline SVG in Figma, not yet in the app (tab bar uses text labels only).
+Figma now has a clickable prototype: 15 flows (Present → pick flow). Forward = MOVE_IN from left (RTL).
+Settings (M) and Search (P) have no entry point yet: add a gear icon on Today. 
+Repo is on GitHub: github.com/AndrewAboalhana/Khalwa. CI results decide the next step.
 
 ## 7. Data decisions and legal position
 - **Bible text:** Van Dyck Arabic, public domain (eBible USFM/SQL), keep full diacritics. Fill `content.db` from it.

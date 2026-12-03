@@ -12,11 +12,11 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
-      - run: ./gradlew :composeApp:assembleDebug
+      - run: ./gradlew :androidApp:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: khalwa-debug-apk
-          path: composeApp/build/outputs/apk/debug/*.apk
+          path: androidApp/build/outputs/apk/debug/*.apk
 
   ios-simulator:
     # Runs the real app in an iOS Simulator on a GitHub macOS runner and uploads a screenshot.

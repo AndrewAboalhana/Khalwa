@@ -11,3 +11,5 @@ captures
 xcuserdata/
 Pods/
 iosApp/iosApp.xcodeproj
+
+.kotlin/
