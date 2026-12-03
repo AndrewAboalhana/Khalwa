@@ -58,7 +58,7 @@ kotlin {
 }
 
 android {
-    namespace = "com.aa.khalwa"
+    namespace = "com.aa.khalwa.shared"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
