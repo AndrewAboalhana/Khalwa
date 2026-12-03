@@ -16,6 +16,7 @@ Done in the planning chat:
 **Not done / unverified:** the scaffold has never been built (no Gradle run happened). Nothing is tested on a device.
 
 ## 3. Immediate next step (do this first)
+Task board: **TASKS.md** (24 tasks, everything in scope, nothing dropped or postponed). T1–T10 are the Android MVP; T11–T24 follow immediately. Follow it in order and tick items as you finish them.
 1. `./gradlew :composeApp:assembleDebug`. Fix whatever breaks. Likely culprits: versions in `gradle/libs.versions.toml` (Kotlin 2.3.0, CMP 1.10.0, AGP 8.11.2, Gradle 8.14.3, SQLDelight 2.1.0, Koin 4.1.1, Ktor 3.3.1, lifecycle 2.9.4, navigation 2.9.2 were picked from docs, not verified together), SQLDelight multi-database `srcDirs.setFrom(...)`, the variable-font `Font(..., variationSettings)` call in `Type.kt`, and the `Res` import (`com.aa.khalwa.resources`).
 2. Run on an emulator, confirm Today screen + tab bar render RTL with Cairo.
 3. Push to GitHub (public repo = free macOS runners). Check CI: Android APK, iOS simulator screenshot, unsigned IPA. Fix CI failures.
@@ -47,10 +48,10 @@ Figma file key `0mjQG3GEpj03PM3TuhZCw7` ("خلوة — أول ٦ شاشات"), p
 - Row 7: Q أوفلاين (banner) · R فشل المزامنة · S تأكيد المسح (dialog) · T تحديث متاح (sheet)
 Also in Claude Design: Design System artifact `f8ded52c-fdaf-4b45-a382-5a5ac9f6e78c`, interactive canvas `3e912915-bfbe-4aab-8c37-cb013538c0fd` (first 6 screens only, not mirrored for the later states).
 Tokens: `docs/tokens.json` (light bg #FBF4E6, ink #173F57, brand #2B7A8C, gold #F6C65B, deep #173F57, growth #35704F, alert #B4432F; dark variants included). Radii 14/22/30/pill, spacing 4/8/12/16/24/32, shadow-card 0 8 24 rgba(23,63,87,.10).
+Figma now has a clickable prototype (Present → pick one of 15 flows; forward = MOVE_IN from left for RTL). Settings (M) and Search (P) have no entry point yet: add a gear icon on Today.
+Repo: github.com/AndrewAboalhana/Khalwa. First CI run failed on all 3 jobs (android, ios-simulator, ios-unsigned-ipa): read the Gradle error first.
+Content DB builder: `tools/build_content_db.py` (tested only on synthetic USFM; eBible was unreachable from the planning sandbox, so check the real output).
 Known nits: Figma time text "٩:٠٠ م" shows wrong bidi order; Journey-empty hero shows "0" (Arabic zero glyph looked like a square); verse text in designs is **sample text from memory** (real text comes from the Van Dyck DB); numbers are placeholders; dark theme screens not drawn; tab icons are inline SVG in Figma, not yet in the app (tab bar uses text labels only).
-Figma now has a clickable prototype: 15 flows (Present → pick flow). Forward = MOVE_IN from left (RTL).
-Settings (M) and Search (P) have no entry point yet: add a gear icon on Today. 
-Repo is on GitHub: github.com/AndrewAboalhana/Khalwa. CI results decide the next step.
 
 ## 7. Data decisions and legal position
 - **Bible text:** Van Dyck Arabic, public domain (eBible USFM/SQL), keep full diacritics. Fill `content.db` from it.

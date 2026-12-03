@@ -2,8 +2,7 @@ package com.aa.khalwa
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -12,9 +11,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.aa.khalwa.data.initContentDb
 import com.aa.khalwa.designsystem.components.GlassTabBar
 import com.aa.khalwa.designsystem.components.TabItem
 import com.aa.khalwa.designsystem.theme.KhalwaTheme
+import com.aa.khalwa.feature.prepare.PrepareScreen
 import com.aa.khalwa.feature.placeholder.PlaceholderScreen
 import com.aa.khalwa.feature.today.TodayScreen
 import com.aa.khalwa.navigation.*
@@ -22,6 +23,10 @@ import com.aa.khalwa.navigation.*
 @Composable
 fun App() {
     KhalwaTheme {
+        var dbReady by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) { initContentDb(); dbReady = true }
+        if (!dbReady) { PrepareScreen(); return@KhalwaTheme }
+
         val nav = rememberNavController()
         val entry by nav.currentBackStackEntryAsState()
         val dest = entry?.destination
