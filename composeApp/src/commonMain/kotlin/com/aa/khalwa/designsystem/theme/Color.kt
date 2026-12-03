@@ -1,0 +1,38 @@
+package com.aa.khalwa.designsystem.theme
+
+import androidx.compose.ui.graphics.Color
+
+internal val BgLight = Color(0xFFFBF4E6)
+internal val SurfaceLight = Color(0xFFFFFDF8)
+internal val SurfaceSunkenLight = Color(0xFFF3E8D0)
+internal val InkLight = Color(0xFF173F57)
+internal val InkMutedLight = Color(0xFF4A6A7B)
+internal val LineLight = Color(0xFFE9D3AE)
+internal val BrandLight = Color(0xFF2B7A8C)
+internal val OnBrandLight = Color(0xFFFFFFFF)
+internal val BrandDeepLight = Color(0xFF173F57)
+internal val OnDeepLight = Color(0xFFFFF6E6)
+internal val GoldLight = Color(0xFFF6C65B)
+internal val OnGoldLight = Color(0xFF173F57)
+internal val GoldInkLight = Color(0xFF7A5A0A)
+internal val GoldWashLight = Color(0xFFFDEFC4)
+internal val GrowthLight = Color(0xFF35704F)
+internal val AlertLight = Color(0xFFB4432F)
+
+internal val BgDark = Color(0xFF0D2636)
+internal val SurfaceDark = Color(0xFF143A50)
+internal val SurfaceSunkenDark = Color(0xFF0A1F2C)
+internal val InkDark = Color(0xFFFFF6E6)
+internal val InkMutedDark = Color(0xFFA9C3CE)
+internal val LineDark = Color(0xFF24506A)
+internal val BrandDark = Color(0xFF5BB5C6)
+internal val OnBrandDark = Color(0xFF0D2636)
+internal val BrandDeepDark = Color(0xFF1E5870)
+internal val OnDeepDark = Color(0xFFFFF6E6)
+internal val GoldDark = Color(0xFFF6C65B)
+internal val OnGoldDark = Color(0xFF0D2636)
+internal val GoldInkDark = Color(0xFFF6C65B)
+internal val GoldWashDark = Color(0xFF3B3A2A)
+internal val GrowthDark = Color(0xFF6FC08F)
+internal val AlertDark = Color(0xFFF08A76)
+

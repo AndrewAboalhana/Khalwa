@@ -1,0 +1,24 @@
+package com.aa.khalwa.feature.today
+
+import com.aa.khalwa.core.mvi.UiEffect
+import com.aa.khalwa.core.mvi.UiIntent
+import com.aa.khalwa.core.mvi.UiState
+
+data class TodayState(
+    val loading: Boolean = true,
+    val stopRef: String = "",
+    val stopTitle: String = "",
+    val minutes: Int = 0,
+    val weekDone: Int = 0,
+    val weekGoal: Int = 3,
+    val error: Boolean = false,
+) : UiState
+
+sealed interface TodayIntent : UiIntent {
+    data object Load : TodayIntent
+    data object StartStop : TodayIntent
+}
+
+sealed interface TodayEffect : UiEffect {
+    data class OpenReader(val ref: String) : TodayEffect
+}

@@ -1,0 +1,41 @@
+-- Everything the user creates. Never leaves the device.
+CREATE TABLE reading_day (
+    day TEXT NOT NULL PRIMARY KEY,   -- yyyy-MM-dd
+    book_id INTEGER NOT NULL,
+    chapter INTEGER NOT NULL,
+    completed_at INTEGER NOT NULL
+);
+
+CREATE TABLE reflection (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    created_at INTEGER NOT NULL,
+    ref TEXT NOT NULL,
+    audio_path TEXT,
+    text TEXT
+);
+
+CREATE TABLE setting (
+    key TEXT NOT NULL PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
+selectDays:
+SELECT * FROM reading_day ORDER BY day DESC;
+
+markDay:
+INSERT OR REPLACE INTO reading_day(day, book_id, chapter, completed_at) VALUES (?, ?, ?, ?);
+
+selectReflections:
+SELECT * FROM reflection ORDER BY created_at DESC;
+
+insertReflection:
+INSERT INTO reflection(created_at, ref, audio_path, text) VALUES (?, ?, ?, ?);
+
+deleteReflection:
+DELETE FROM reflection WHERE id = ?;
+
+getSetting:
+SELECT value FROM setting WHERE key = ?;
+
+putSetting:
+INSERT OR REPLACE INTO setting(key, value) VALUES (?, ?);

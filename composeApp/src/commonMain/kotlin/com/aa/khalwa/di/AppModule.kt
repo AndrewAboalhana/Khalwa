@@ -1,0 +1,34 @@
+package com.aa.khalwa.di
+
+import com.aa.khalwa.data.BibleRepository
+import com.aa.khalwa.data.DriverFactory
+import com.aa.khalwa.data.UserRepository
+import com.aa.khalwa.data.content.ContentDatabase
+import com.aa.khalwa.data.user.UserDatabase
+import com.aa.khalwa.feature.today.TodayViewModel
+import org.koin.core.context.startKoin
+import org.koin.core.module.Module
+import org.koin.core.module.dsl.viewModelOf
+import org.koin.dsl.KoinAppDeclaration
+import org.koin.dsl.module
+
+expect val platformModule: Module
+
+val appModule = module {
+    single { ContentDatabase(get<DriverFactory>().content()) }
+    single { UserDatabase(get<DriverFactory>().user()) }
+    single { BibleRepository(get()) }
+    single { UserRepository(get()) }
+    viewModelOf(::TodayViewModel)
+}
+
+private var started = false
+
+fun initKoin(config: KoinAppDeclaration? = null) {
+    if (started) return
+    started = true
+    startKoin {
+        config?.invoke(this)
+        modules(platformModule, appModule)
+    }
+}

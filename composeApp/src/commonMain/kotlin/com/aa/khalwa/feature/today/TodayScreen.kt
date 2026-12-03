@@ -1,0 +1,47 @@
+package com.aa.khalwa.feature.today
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aa.khalwa.designsystem.components.*
+import com.aa.khalwa.designsystem.theme.KhalwaTheme
+import com.aa.khalwa.designsystem.theme.Spacing
+import org.koin.compose.viewmodel.koinViewModel
+
+@Composable
+fun TodayScreen(onOpenReader: (String) -> Unit, vm: TodayViewModel = koinViewModel()) {
+    val state by vm.state.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) {
+        vm.effects.collect { if (it is TodayEffect.OpenReader) onOpenReader(it.ref) }
+    }
+    val c = KhalwaTheme.colors
+    val t = KhalwaTheme.typography
+    Column(Modifier.fillMaxSize().padding(Spacing.s4), verticalArrangement = Arrangement.spacedBy(Spacing.s3)) {
+        Spacer(Modifier.height(Spacing.s6))
+        BasicText("النهارده", style = t.titleL.copy(color = c.ink))
+        when {
+            state.loading -> BentoCard(Modifier.height(180.dp)) {}
+            state.error -> BentoCard {
+                BasicText("حصلت مشكلة. مفيش حاجة ضاعت.", style = t.body.copy(color = c.ink))
+                KhalwaButton("جرّب تاني", { vm.onIntent(TodayIntent.Load) })
+            }
+            else -> {
+                HeroCard {
+                    BasicText("وقفة النهارده", style = t.label.copy(color = c.onDeep))
+                    BasicText(state.stopRef, style = t.titleL.copy(color = c.onDeep))
+                    BasicText("${state.stopTitle} . ${state.minutes} دقايق", style = t.bodyS.copy(color = c.onDeep))
+                }
+                BentoCard {
+                    BasicText("أسبوعك", style = t.label.copy(color = c.inkMuted))
+                    WeekStreak(done = state.weekDone, goal = state.weekGoal)
+                }
+                KhalwaButton("ابدأ الوقفة", { vm.onIntent(TodayIntent.StartStop) }, kind = ButtonKind.Gold)
+            }
+        }
+    }
+}

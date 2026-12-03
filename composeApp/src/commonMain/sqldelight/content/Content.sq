@@ -1,0 +1,31 @@
+-- Bible text. Shipped pre-filled (Van Dyck, public domain). Read-only at runtime.
+CREATE TABLE book (
+    id INTEGER NOT NULL PRIMARY KEY,
+    name_ar TEXT NOT NULL,
+    testament TEXT NOT NULL,       -- 'OT' | 'NT'
+    chapters INTEGER NOT NULL,
+    sort INTEGER NOT NULL
+);
+
+CREATE TABLE verse (
+    book_id INTEGER NOT NULL,
+    chapter INTEGER NOT NULL,
+    verse INTEGER NOT NULL,
+    text TEXT NOT NULL,
+    PRIMARY KEY (book_id, chapter, verse)
+);
+
+selectBooks:
+SELECT * FROM book ORDER BY sort;
+
+selectChapter:
+SELECT verse, text FROM verse WHERE book_id = ? AND chapter = ? ORDER BY verse;
+
+searchVerses:
+SELECT book_id, chapter, verse, text FROM verse WHERE text LIKE '%' || ? || '%' LIMIT 100;
+
+insertBook:
+INSERT OR REPLACE INTO book(id, name_ar, testament, chapters, sort) VALUES (?, ?, ?, ?, ?);
+
+insertVerse:
+INSERT OR REPLACE INTO verse(book_id, chapter, verse, text) VALUES (?, ?, ?, ?);

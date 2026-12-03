@@ -1,0 +1,73 @@
+name: CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew :composeApp:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: khalwa-debug-apk
+          path: composeApp/build/outputs/apk/debug/*.apk
+
+  ios-simulator:
+    # Runs the real app in an iOS Simulator on a GitHub macOS runner and uploads a screenshot.
+    # No Apple Developer account needed (simulator builds are unsigned).
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Generate Xcode project
+        run: brew install xcodegen && cd iosApp && xcodegen
+      - name: Build for simulator
+        run: |
+          xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
+            -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build
+      - name: Launch in simulator and screenshot
+        run: |
+          UDID=$(xcrun simctl list devices available | grep -m1 "iPhone" | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$UDID"
+          xcrun simctl install "$UDID" build/ios/Build/Products/Debug-iphonesimulator/iosApp.app
+          xcrun simctl launch "$UDID" com.aa.khalwa
+          sleep 12
+          xcrun simctl io "$UDID" screenshot ios-today.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator-screenshot
+          path: ios-today.png
+
+  ios-unsigned-ipa:
+    # Unsigned device build packaged as .ipa. Re-sign it on your own machine
+    # (e.g. Sideloadly with a free Apple ID) to install on an iPhone.
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: brew install xcodegen && cd iosApp && xcodegen
+      - name: Build for device (unsigned)
+        run: |
+          xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
+            -configuration Release -sdk iphoneos \
+            -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - name: Package .ipa
+        run: |
+          mkdir -p Payload && cp -R build/ios/Build/Products/Release-iphoneos/iosApp.app Payload/
+          zip -qr khalwa-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: khalwa-unsigned-ipa
+          path: khalwa-unsigned.ipa
