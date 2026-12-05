@@ -90,13 +90,13 @@ fun GlassTabBar(items: List<TabItem>, selected: String, onSelect: (String) -> Un
             val on = t.key == selected
             Box(
                 Modifier.background(if (on) c.brand else Color.Transparent, Radius.pill)
-                    .clickable { onSelect(t.key) }.padding(horizontal = Spacing.s5, vertical = Spacing.s3),
+                    .clickable { onSelect(t.key) }.padding(horizontal = Spacing.s3, vertical = Spacing.s3),
                 contentAlignment = Alignment.Center,
             ) {
                 val fg = if (on) c.onBrand else c.inkMuted
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s2)) {
                     if (t.icon != null) Image(painterResource(t.icon), null, Modifier.size(20.dp), colorFilter = ColorFilter.tint(fg))
-                    BasicText(t.label, style = KhalwaTheme.typography.label.copy(color = fg))
+                    BasicText(t.label, style = KhalwaTheme.typography.label.copy(color = fg), softWrap = false, maxLines = 1)
                 }
             }
         }
