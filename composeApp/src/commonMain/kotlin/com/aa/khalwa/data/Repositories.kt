@@ -90,4 +90,14 @@ class UserRepository(private val db: UserDatabase) {
 
     fun analyticsEnabled(): Boolean = setting("analytics") != "0"
     fun setAnalyticsEnabled(on: Boolean) = putSetting("analytics", if (on) "1" else "0")
+
+    /** How many stops of [plan] are done. Mark falls back to the day count for installs that predate per-plan progress. */
+    fun planPos(plan: String, legacy: Int): Int =
+        setting("plan_pos_$plan")?.toIntOrNull() ?: if (plan == "mark") legacy else 0
+
+    /** Records that stop number [order] (1-based) of [plan] is complete. Never moves backwards. */
+    fun advancePlan(plan: String, order: Int) {
+        val cur = setting("plan_pos_$plan")?.toIntOrNull() ?: 0
+        if (order > cur) putSetting("plan_pos_$plan", order.toString())
+    }
 }

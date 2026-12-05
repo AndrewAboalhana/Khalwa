@@ -20,6 +20,7 @@ import com.aa.khalwa.core.mvi.UiState
 import com.aa.khalwa.core.notifications.ReminderScheduler
 import com.aa.khalwa.core.notifications.rememberNotificationPermission
 import com.aa.khalwa.core.platform.rememberOpenAppSettings
+import com.aa.khalwa.data.ReadingPlans
 import com.aa.khalwa.data.UserRepository
 import com.aa.khalwa.data.toArabicDigits
 import com.aa.khalwa.designsystem.components.*
@@ -180,19 +181,21 @@ fun SettingsScreen(
 
                 BentoCard {
                     BasicText("قراءة النهارده", style = t.label.copy(color = c.inkMuted))
-                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s2)) {
-                        listOf("mark" to "وقفات مرقس", "john" to "وقفات يوحنا", "church" to "قراءات الكنيسة").forEach { (mode, label) ->
-                            val on = state.planMode == mode
-                            Box(
-                                Modifier.background(if (on) c.brand else c.surfaceSunken, Radius.pill)
-                                    .clickable { vm.onIntent(SettingsIntent.SetPlan(mode)) }
-                                    .padding(horizontal = Spacing.s3, vertical = Spacing.s3),
+                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.s2)) {
+                        ReadingPlans.forEach { plan ->
+                            val on = state.planMode == plan.id
+                            Column(
+                                Modifier.fillMaxWidth()
+                                    .background(if (on) c.brand else c.surfaceSunken, Radius.md)
+                                    .clickable { vm.onIntent(SettingsIntent.SetPlan(plan.id)) }
+                                    .padding(horizontal = Spacing.s4, vertical = Spacing.s3),
                             ) {
-                                BasicText(label, style = t.label.copy(color = if (on) c.onBrand else c.inkMuted))
+                                BasicText(plan.title, style = t.label.copy(color = if (on) c.onBrand else c.ink))
+                                BasicText(plan.subtitle, style = t.bodyS.copy(color = if (on) c.onBrand else c.inkMuted))
                             }
                         }
                     }
-                    BasicText("قراءات الكنيسة محتاجة إنترنت أول مرة في اليوم.", style = t.bodyS.copy(color = c.inkMuted))
+                    BasicText("تقدّمك في كل خطة بيتحفظ لوحده. تقدر ترجع لأي خطة وتكمل من حيث وقفت.", style = t.bodyS.copy(color = c.inkMuted))
                 }
 
                 BentoCard {

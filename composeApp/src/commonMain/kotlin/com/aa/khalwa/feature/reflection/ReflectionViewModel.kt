@@ -101,6 +101,7 @@ class ReflectionViewModel(
                 // Reflection is optional: a stop can be completed without recording or writing anything.
                 if (st.audioPath != null || text != null) user.addReflection(now, s.ref, st.audioPath, text)
                 user.markDay(todayLocalDate().toString(), BookCodes.idOf(s.book), s.chapter.toLong(), now)
+                user.advancePlan(PlanRepository.planOfStopId(s.id), s.order)
             }
             com.aa.khalwa.core.analytics.Telemetry.log("reading_completed", mapOf("plan" to "mark", "reflection" to if (st.audioPath != null) "audio" else if (st.text.isNotBlank()) "text" else "none"))
             emit(ReflectionEffect.Done)

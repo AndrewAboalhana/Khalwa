@@ -35,7 +35,7 @@ Working rules for Claude Code
 - [~] **T18 Quality.** Unit tests for ViewModels/repositories, UI smoke tests, accessibility (font scaling, TalkBack), RTL QA on small/large screens, performance check on a low-end device.
 - [~] **T19 Analytics.** Choose and add privacy-first analytics (nothing identifying) or explicitly none; document the decision.
 - [~] **T20 Release (Android).** Play Console account, privacy policy page, store listing (Arabic), screenshots, signed AAB, internal testing track.
-- [~] **T21 DONE: plan "John" (24 stops, draft). More content.** Next books/plans after Mark (same JSON format), Mark stops reviewed and corrected by church reviewer.
+- [~] **T21 DONE (draft, needs church review): all four Gospels as plans: Mark 61, Matthew 63, Luke 62, John 50 stops, generated and validated by `tools/gen_stops_gospels.py` (Mark by `gen_stops_mark.py`); per-plan progress; review sheets in docs/stops_*_review.md. More content.** Next books/plans after Mark (same JSON format), Mark stops reviewed and corrected by church reviewer.
 - [ ] **T22 Packs.** Downloadable, removable packs for commentaries, Synaxarium, Agpeya (after the legal call), and the deuterocanon (OCR + review).
 - [ ] **T23 Groups ("شلة", phase 2 product).** Shared progress, gentle nudges, no shaming; unhide the 4th tab only when ready.
 - [ ] **T24 Ask (phase 3 product).** Questions on a passage with commentary packs as sources.
