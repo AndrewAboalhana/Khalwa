@@ -72,4 +72,7 @@ class UserRepository(private val db: UserDatabase) {
         }
         return audio
     }
+
+    fun themeMode(): String = setting("theme_mode") ?: "system"
+    fun setThemeMode(mode: String) = putSetting("theme_mode", mode)
 }

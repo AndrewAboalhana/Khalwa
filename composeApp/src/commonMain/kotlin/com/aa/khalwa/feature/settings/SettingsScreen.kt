@@ -50,6 +50,7 @@ sealed interface SettingsIntent : UiIntent {
     data class SetReminder(val enabled: Boolean) : SettingsIntent
     data class SetTime(val hour: Int, val minute: Int) : SettingsIntent
     data object NotificationsDenied : SettingsIntent
+    data class SetTheme(val mode: String) : SettingsIntent
     data object AskWipe : SettingsIntent
     data object DismissWipe : SettingsIntent
     data object ConfirmWipe : SettingsIntent
@@ -97,6 +98,7 @@ class SettingsViewModel(
                 if (s.reminderEnabled) scheduler.schedule(intent.hour, intent.minute)
             }
             SettingsIntent.NotificationsDenied -> setState { copy(reminderEnabled = false, notificationsBlocked = true) }
+            is SettingsIntent.SetTheme -> io { user.setThemeMode(intent.mode) }
             SettingsIntent.AskWipe -> setState { copy(confirmWipe = true) }
             SettingsIntent.DismissWipe -> setState { copy(confirmWipe = false) }
             SettingsIntent.ConfirmWipe -> viewModelScope.launch {
@@ -111,7 +113,11 @@ class SettingsViewModel(
 }
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onOpenJourney: () -> Unit, onWiped: () -> Unit, vm: SettingsViewModel = koinViewModel()) {
+fun SettingsScreen(
+    onBack: () -> Unit, onOpenJourney: () -> Unit, onWiped: () -> Unit,
+    themeMode: String, onThemeChanged: (String) -> Unit,
+    vm: SettingsViewModel = koinViewModel(),
+) {
     val state by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { vm.effects.collect { if (it is SettingsEffect.Wiped) onWiped() } }
     val permission = rememberNotificationPermission { granted ->
@@ -147,6 +153,22 @@ fun SettingsScreen(onBack: () -> Unit, onOpenJourney: () -> Unit, onWiped: () ->
                     if (state.notificationsBlocked) {
                         BasicText("الإشعارات مقفولة من إعدادات الموبايل.", style = t.bodyS.copy(color = c.inkMuted))
                         KhalwaButton("افتح الإعدادات", openSettings, kind = ButtonKind.Outline)
+                    }
+                }
+
+                BentoCard {
+                    BasicText("المظهر", style = t.label.copy(color = c.inkMuted))
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s2)) {
+                        listOf("system" to "تلقائي", "light" to "فاتح", "dark" to "داكن").forEach { (mode, label) ->
+                            val on = themeMode == mode
+                            Box(
+                                Modifier.background(if (on) c.brand else c.surfaceSunken, Radius.pill)
+                                    .clickable { vm.onIntent(SettingsIntent.SetTheme(mode)); onThemeChanged(mode) }
+                                    .padding(horizontal = Spacing.s4, vertical = Spacing.s3),
+                            ) {
+                                BasicText(label, style = t.label.copy(color = if (on) c.onBrand else c.inkMuted))
+                            }
+                        }
                     }
                 }
 

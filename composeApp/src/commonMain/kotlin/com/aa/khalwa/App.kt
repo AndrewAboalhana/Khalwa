@@ -1,6 +1,7 @@
 package com.aa.khalwa
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -44,7 +45,11 @@ import com.aa.khalwa.navigation.*
 
 @Composable
 fun App() {
-    KhalwaTheme {
+    val userRepo = koinInject<UserRepository>()
+    var themeMode by remember { mutableStateOf("system") }
+    LaunchedEffect(Unit) { themeMode = withContext(Dispatchers.IO) { userRepo.themeMode() } }
+    val dark = when (themeMode) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
+    KhalwaTheme(darkTheme = dark) {
         var dbReady by remember { mutableStateOf(false) }
         var splashDone by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) { delay(900); splashDone = true }
@@ -52,7 +57,6 @@ fun App() {
         if (!splashDone) { SplashScreen(); return@KhalwaTheme }
         if (!dbReady) { PrepareScreen(); return@KhalwaTheme }
 
-        val userRepo = koinInject<UserRepository>()
         var onboarded by remember { mutableStateOf<Boolean?>(null) }
         LaunchedEffect(Unit) { onboarded = withContext(Dispatchers.IO) { userRepo.isOnboarded() } }
         when (onboarded) {
@@ -100,7 +104,9 @@ fun App() {
                     SettingsScreen(
                         onBack = { nav.popBackStack() },
                         onOpenJourney = { nav.navigate(JourneyRoute) { popUpTo<TodayRoute>() } },
-                        onWiped = { onboarded = false },
+                        themeMode = themeMode,
+                        onThemeChanged = { themeMode = it },
+                        onWiped = { onboarded = false; themeMode = "system" },
                     )
                 }
                 composable<ReflectionRoute> { e ->
