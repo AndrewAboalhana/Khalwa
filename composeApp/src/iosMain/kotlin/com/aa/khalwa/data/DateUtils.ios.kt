@@ -3,6 +3,7 @@ package com.aa.khalwa.data
 import kotlinx.datetime.LocalDate
 import platform.Foundation.NSCalendar
 import platform.Foundation.NSDate
+import platform.Foundation.timeIntervalSince1970
 
 actual fun todayLocalDate(): LocalDate {
     val cal = NSCalendar.currentCalendar
