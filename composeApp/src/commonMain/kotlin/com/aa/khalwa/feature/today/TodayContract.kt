@@ -6,6 +6,7 @@ import com.aa.khalwa.core.mvi.UiState
 
 data class TodayState(
     val loading: Boolean = true,
+    val stopId: String = "",
     val stopRef: String = "",
     val stopTitle: String = "",
     val minutes: Int = 0,
@@ -22,5 +23,5 @@ sealed interface TodayIntent : UiIntent {
 }
 
 sealed interface TodayEffect : UiEffect {
-    data class OpenReader(val ref: String) : TodayEffect
+    data class OpenReader(val stopId: String) : TodayEffect
 }

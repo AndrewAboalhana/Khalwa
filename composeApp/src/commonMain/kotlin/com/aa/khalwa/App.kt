@@ -11,12 +11,14 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.aa.khalwa.data.initContentDb
 import com.aa.khalwa.designsystem.components.GlassTabBar
 import com.aa.khalwa.designsystem.components.TabItem
 import com.aa.khalwa.designsystem.theme.KhalwaTheme
 import com.aa.khalwa.feature.prepare.PrepareScreen
 import com.aa.khalwa.feature.placeholder.PlaceholderScreen
+import com.aa.khalwa.feature.reader.ReaderScreen
 import com.aa.khalwa.feature.today.TodayScreen
 import com.aa.khalwa.navigation.*
 
@@ -38,12 +40,20 @@ fun App() {
         val tabs = listOf(TabItem("journey", "رحلتي"), TabItem("book", "الكتاب"), TabItem("today", "النهارده"))
         Box(Modifier.fillMaxSize().background(KhalwaTheme.colors.bg).safeDrawingPadding()) {
             NavHost(nav, startDestination = TodayRoute) {
-                composable<TodayRoute> { TodayScreen(onOpenReader = { nav.navigate(ReaderRoute(it)) }) }
+                composable<TodayRoute> { TodayScreen(onOpenReader = { nav.navigate(ReaderRoute(stopId = it)) }) }
                 composable<BookRoute> { PlaceholderScreen("الكتاب") }
                 composable<JourneyRoute> { PlaceholderScreen("رحلتي") }
-                composable<ReaderRoute> { PlaceholderScreen("القارئ") }
+                composable<ReaderRoute> { e ->
+                    ReaderScreen(
+                        route = e.toRoute<ReaderRoute>(),
+                        onBack = { nav.popBackStack() },
+                        onFinish = { nav.navigate(ReflectionRoute(it)) },
+                    )
+                }
+                composable<ReflectionRoute> { PlaceholderScreen("التأمل") }
             }
-            GlassTabBar(
+            val showTabs = dest?.hasRoute<ReaderRoute>() != true && dest?.hasRoute<ReflectionRoute>() != true
+            if (showTabs) GlassTabBar(
                 items = tabs, selected = selected,
                 onSelect = { key ->
                     nav.navigate(when (key) { "book" -> BookRoute; "journey" -> JourneyRoute; else -> TodayRoute }) {

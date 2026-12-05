@@ -32,6 +32,7 @@ class TodayViewModel(
                         setState {
                             copy(
                                 loading = false,
+                                stopId = result.stop.id,
                                 stopRef = result.stop.ref,
                                 stopTitle = result.stop.title,
                                 minutes = result.stop.minutes,
@@ -46,7 +47,7 @@ class TodayViewModel(
                     setState { copy(loading = false, error = true) }
                 }
             }
-            TodayIntent.StartStop -> emit(TodayEffect.OpenReader(state.value.stopRef))
+            TodayIntent.StartStop -> emit(TodayEffect.OpenReader(state.value.stopId))
         }
     }
 

@@ -13,6 +13,8 @@ class PlanRepository {
             .also { cache = it }
     }
 
+    suspend fun stopById(id: String): Stop? = stops().firstOrNull { it.id == id }
+
     suspend fun stopAt(completedCount: Int): Stop? {
         val list = stops()
         return if (list.isEmpty()) null else list[completedCount % list.size]

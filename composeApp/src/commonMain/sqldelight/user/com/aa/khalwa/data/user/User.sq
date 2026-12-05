@@ -14,6 +14,15 @@ CREATE TABLE reflection (
     text TEXT
 );
 
+CREATE TABLE verse_mark (
+    book_id INTEGER NOT NULL,
+    chapter INTEGER NOT NULL,
+    verse INTEGER NOT NULL,
+    highlighted INTEGER NOT NULL DEFAULT 0,
+    note TEXT,
+    PRIMARY KEY (book_id, chapter, verse)
+);
+
 CREATE TABLE setting (
     key TEXT NOT NULL PRIMARY KEY,
     value TEXT NOT NULL
@@ -48,3 +57,12 @@ SELECT value FROM setting WHERE key = ?;
 
 putSetting:
 INSERT OR REPLACE INTO setting(key, value) VALUES (?, ?);
+
+selectMarks:
+SELECT * FROM verse_mark WHERE book_id = ? AND chapter = ?;
+
+upsertMark:
+INSERT OR REPLACE INTO verse_mark(book_id, chapter, verse, highlighted, note) VALUES (?, ?, ?, ?, ?);
+
+deleteMark:
+DELETE FROM verse_mark WHERE book_id = ? AND chapter = ? AND verse = ?;
