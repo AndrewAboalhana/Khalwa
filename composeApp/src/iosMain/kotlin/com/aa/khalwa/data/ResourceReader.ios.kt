@@ -17,7 +17,7 @@ actual suspend fun readResourceFile(path: String): ByteArray {
         ?: error("Could not read resource: $path")
     return ByteArray(data.length.toInt()).also { bytes ->
         bytes.usePinned { pinned ->
-            platform.Foundation.memcpy(pinned.addressOf(0), data.bytes, data.length)
+            platform.posix.memcpy(pinned.addressOf(0), data.bytes, data.length)
         }
     }
 }
