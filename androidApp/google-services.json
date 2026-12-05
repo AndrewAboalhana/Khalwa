@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "554850422054",
+    "project_id": "khalwa",
+    "storage_bucket": "khalwa.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:554850422054:android:c66d79006c3d1a9bc105e7",
+        "android_client_info": {
+          "package_name": "com.aa.khalwa"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBql7DqflDD4PF0j0-K5Tiec0j3EGQlRRY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -17,7 +17,7 @@ R8/minification is off until T20 (needs keep rules for Koin, SQLDelight, kotlinx
 
 ## Release checklist (T20)
 1. Play Console developer account (one-time $25) — Andrew.
-2. Host `docs/store/privacy-policy.md` as a public page (GitHub Pages works) and put the URL in the store listing; fill in the contact email.
+2. Host `docs/store/privacy-policy.md` as a public page (GitHub Pages works) and put the URL in the store listing (contact email already set: Kotlinaizer@gmail.com).
 3. Create `keystore.properties` + a release keystore (back it up outside the repo); enroll in Play App Signing.
 4. `./gradlew :androidApp:bundleRelease` → upload the AAB to the Internal testing track.
 5. Fill listing from `docs/store/listing-ar.md`, Data safety form (see ANALYTICS.md), content rating questionnaire.
