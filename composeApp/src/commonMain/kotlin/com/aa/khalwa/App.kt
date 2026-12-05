@@ -14,9 +14,20 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.aa.khalwa.data.initContentDb
 import com.aa.khalwa.designsystem.components.GlassTabBar
+import com.aa.khalwa.designsystem.components.OfflineBanner
 import com.aa.khalwa.designsystem.components.TabItem
 import com.aa.khalwa.designsystem.theme.KhalwaTheme
+import com.aa.khalwa.data.UserRepository
+import com.aa.khalwa.feature.onboarding.OnboardingScreen
+import com.aa.khalwa.core.network.rememberIsOnline
 import com.aa.khalwa.feature.prepare.PrepareScreen
+import com.aa.khalwa.feature.settings.SettingsScreen
+import com.aa.khalwa.feature.splash.SplashScreen
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.withContext
+import org.koin.compose.koinInject
 import com.aa.khalwa.feature.placeholder.PlaceholderScreen
 import com.aa.khalwa.feature.book.BookScreen
 import com.aa.khalwa.feature.book.ChapterPickerScreen
@@ -31,8 +42,20 @@ import com.aa.khalwa.navigation.*
 fun App() {
     KhalwaTheme {
         var dbReady by remember { mutableStateOf(false) }
+        var splashDone by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) { delay(900); splashDone = true }
         LaunchedEffect(Unit) { initContentDb(); dbReady = true }
+        if (!splashDone) { SplashScreen(); return@KhalwaTheme }
         if (!dbReady) { PrepareScreen(); return@KhalwaTheme }
+
+        val userRepo = koinInject<UserRepository>()
+        var onboarded by remember { mutableStateOf<Boolean?>(null) }
+        LaunchedEffect(Unit) { onboarded = withContext(Dispatchers.IO) { userRepo.isOnboarded() } }
+        when (onboarded) {
+            null -> { PrepareScreen(); return@KhalwaTheme }
+            false -> { OnboardingScreen(onDone = { onboarded = true }); return@KhalwaTheme }
+            else -> Unit
+        }
 
         val nav = rememberNavController()
         val entry by nav.currentBackStackEntryAsState()
@@ -45,7 +68,7 @@ fun App() {
         val tabs = listOf(TabItem("journey", "رحلتي"), TabItem("book", "الكتاب"), TabItem("today", "النهارده"))
         Box(Modifier.fillMaxSize().background(KhalwaTheme.colors.bg).safeDrawingPadding()) {
             NavHost(nav, startDestination = TodayRoute) {
-                composable<TodayRoute> { TodayScreen(onOpenReader = { nav.navigate(ReaderRoute(stopId = it)) }) }
+                composable<TodayRoute> { TodayScreen(onOpenReader = { nav.navigate(ReaderRoute(stopId = it)) }, onOpenSettings = { nav.navigate(SettingsRoute) }) }
                 composable<BookRoute> { BookScreen(onOpenBook = { nav.navigate(ChapterPickerRoute(it)) }) }
                 composable<ChapterPickerRoute> { e ->
                     ChapterPickerScreen(
@@ -65,6 +88,13 @@ fun App() {
                         onFinish = { nav.navigate(ReflectionRoute(it)) },
                     )
                 }
+                composable<SettingsRoute> {
+                    SettingsScreen(
+                        onBack = { nav.popBackStack() },
+                        onOpenJourney = { nav.navigate(JourneyRoute) { popUpTo<TodayRoute>() } },
+                        onWiped = { onboarded = false },
+                    )
+                }
                 composable<ReflectionRoute> { e ->
                     ReflectionScreen(
                         stopId = e.toRoute<ReflectionRoute>().stopId,
@@ -73,7 +103,8 @@ fun App() {
                     )
                 }
             }
-            val showTabs = dest?.hasRoute<ReaderRoute>() != true && dest?.hasRoute<ReflectionRoute>() != true && dest?.hasRoute<DoneRoute>() != true && dest?.hasRoute<ChapterPickerRoute>() != true
+            if (!rememberIsOnline()) OfflineBanner(Modifier.align(Alignment.TopCenter).padding(horizontal = 20.dp, vertical = 8.dp))
+            val showTabs = dest?.hasRoute<ReaderRoute>() != true && dest?.hasRoute<ReflectionRoute>() != true && dest?.hasRoute<DoneRoute>() != true && dest?.hasRoute<ChapterPickerRoute>() != true && dest?.hasRoute<SettingsRoute>() != true
             if (showTabs) GlassTabBar(
                 items = tabs, selected = selected,
                 onSelect = { key ->

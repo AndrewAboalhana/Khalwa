@@ -53,7 +53,7 @@ fun ReaderScreen(route: ReaderRoute, onBack: () -> Unit, onFinish: (String) -> U
                 )
             }
             when {
-                state.loading -> Box(Modifier.fillMaxSize().padding(Spacing.s4)) { BentoCard(Modifier.height(240.dp)) {} }
+                state.loading -> Box(Modifier.fillMaxSize().padding(Spacing.s4)) { SkeletonCard(240.dp) }
                 state.error -> Column(Modifier.padding(Spacing.s4), verticalArrangement = Arrangement.spacedBy(Spacing.s3)) {
                     BentoCard {
                         BasicText("مقدرناش نفتح النص. مفيش حاجة ضاعت.", style = t.body.copy(color = c.ink))

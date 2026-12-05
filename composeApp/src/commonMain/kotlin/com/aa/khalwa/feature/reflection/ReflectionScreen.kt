@@ -43,7 +43,7 @@ fun ReflectionScreen(stopId: String, onBack: () -> Unit, onDone: () -> Unit) {
                 BasicText("رجوع", style = t.label.copy(color = c.brand), modifier = Modifier.clickable(onClick = onBack).padding(Spacing.s2))
             }
             when {
-                state.loading -> Box(Modifier.padding(Spacing.s4)) { BentoCard(Modifier.height(200.dp)) {} }
+                state.loading -> Box(Modifier.padding(Spacing.s4)) { SkeletonCard(200.dp) }
                 state.error -> Box(Modifier.padding(Spacing.s4)) {
                     BentoCard {
                         BasicText("حصلت مشكلة. مفيش حاجة ضاعت.", style = t.body.copy(color = c.ink))

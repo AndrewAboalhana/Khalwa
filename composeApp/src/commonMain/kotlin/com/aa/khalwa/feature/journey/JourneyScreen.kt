@@ -95,7 +95,7 @@ fun JourneyScreen(onStartToday: () -> Unit, vm: JourneyViewModel = koinViewModel
     ) {
         item { BasicText("رحلتي", style = t.titleL.copy(color = c.ink)) }
         when {
-            state.loading -> item { BentoCard(Modifier.height(160.dp)) {} }
+            state.loading -> item { SkeletonCard(160.dp) }
             state.error -> item {
                 BentoCard {
                     BasicText("حصلت مشكلة. مفيش حاجة ضاعت.", style = t.body.copy(color = c.ink))

@@ -60,4 +60,16 @@ class UserRepository(private val db: UserDatabase) {
         putSetting("reminder_hour", hour.toString())
         putSetting("reminder_minute", minute.toString())
     }
+
+    /** Deletes everything the user created. Returns audio file paths so the caller can remove the files. */
+    fun wipeAll(): List<String> {
+        val audio = db.userQueries.selectReflections().executeAsList().mapNotNull { it.audio_path }
+        db.userQueries.transaction {
+            db.userQueries.deleteAllDays()
+            db.userQueries.deleteAllReflections()
+            db.userQueries.deleteAllMarks()
+            db.userQueries.deleteAllSettings()
+        }
+        return audio
+    }
 }

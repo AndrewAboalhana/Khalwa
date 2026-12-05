@@ -83,7 +83,7 @@ fun BookScreen(onOpenBook: (Long) -> Unit, vm: BookViewModel = koinViewModel()) 
         }
         Spacer(Modifier.height(Spacing.s3))
         when {
-            state.loading -> BentoCard(Modifier.height(160.dp)) {}
+            state.loading -> SkeletonCard(160.dp)
             state.error -> BentoCard {
                 BasicText("حصلت مشكلة. مفيش حاجة ضاعت.", style = t.body.copy(color = c.ink))
                 KhalwaButton("جرّب تاني", { vm.onIntent(BookIntent.Load) })

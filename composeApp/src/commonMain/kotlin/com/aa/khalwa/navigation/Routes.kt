@@ -9,3 +9,4 @@ import kotlinx.serialization.Serializable
 @Serializable data class ReflectionRoute(val stopId: String)
 @Serializable data object DoneRoute
 @Serializable data class ChapterPickerRoute(val bookId: Long)
+@Serializable data object SettingsRoute

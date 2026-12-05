@@ -66,3 +66,15 @@ INSERT OR REPLACE INTO verse_mark(book_id, chapter, verse, highlighted, note) VA
 
 deleteMark:
 DELETE FROM verse_mark WHERE book_id = ? AND chapter = ? AND verse = ?;
+
+deleteAllDays:
+DELETE FROM reading_day;
+
+deleteAllReflections:
+DELETE FROM reflection;
+
+deleteAllMarks:
+DELETE FROM verse_mark;
+
+deleteAllSettings:
+DELETE FROM setting;

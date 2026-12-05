@@ -26,5 +26,5 @@ actual fun formatDate(millis: Long): String {
     val f = platform.Foundation.NSDateFormatter()
     f.dateFormat = "d MMMM"
     f.locale = platform.Foundation.NSLocale("ar")
-    return f.stringFromDate(NSDate.dateWithTimeIntervalSince1970(millis / 1000.0))
+    return f.stringFromDate(NSDate(timeIntervalSince1970 = millis / 1000.0))
 }

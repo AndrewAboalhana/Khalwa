@@ -33,7 +33,7 @@ jobs:
           xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
             -configuration Debug -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
-            ONLY_ACTIVE_ARCH=YES \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
             -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build
       - name: Launch in simulator and screenshot (best effort)
         continue-on-error: true

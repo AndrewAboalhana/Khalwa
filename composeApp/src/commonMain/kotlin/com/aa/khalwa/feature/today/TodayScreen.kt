@@ -1,5 +1,6 @@
 package com.aa.khalwa.feature.today
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -16,7 +17,7 @@ import com.aa.khalwa.designsystem.theme.Spacing
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun TodayScreen(onOpenReader: (String) -> Unit, vm: TodayViewModel = koinViewModel()) {
+fun TodayScreen(onOpenReader: (String) -> Unit, onOpenSettings: () -> Unit, vm: TodayViewModel = koinViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) {
         vm.effects.collect { if (it is TodayEffect.OpenReader) onOpenReader(it.stopId) }
@@ -29,9 +30,15 @@ fun TodayScreen(onOpenReader: (String) -> Unit, vm: TodayViewModel = koinViewMod
     val t = KhalwaTheme.typography
     Column(Modifier.fillMaxSize().padding(Spacing.s4), verticalArrangement = Arrangement.spacedBy(Spacing.s3)) {
         Spacer(Modifier.height(Spacing.s6))
-        BasicText("النهارده", style = t.titleL.copy(color = c.ink))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            BasicText("النهارده", style = t.titleL.copy(color = c.ink), modifier = Modifier.weight(1f))
+            BasicText(
+                "إعدادات", style = t.label.copy(color = c.brand),
+                modifier = Modifier.clickable(onClick = onOpenSettings).padding(Spacing.s2),
+            )
+        }
         when {
-            state.loading -> BentoCard(Modifier.height(180.dp)) {}
+            state.loading -> SkeletonCard(180.dp)
             state.error -> BentoCard {
                 BasicText("حصلت مشكلة. مفيش حاجة ضاعت.", style = t.body.copy(color = c.ink))
                 KhalwaButton("جرّب تاني", { vm.onIntent(TodayIntent.Load) })
