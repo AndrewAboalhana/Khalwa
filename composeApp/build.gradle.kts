@@ -53,6 +53,8 @@ kotlin {
             implementation(libs.koin.android)
             implementation(libs.androidx.activity.compose)
             implementation(libs.ktor.client.okhttp)
+            // Provided at runtime by androidApp only when google-services.json exists.
+            compileOnly(libs.firebase.analytics)
         }
         iosMain.dependencies {
             implementation(libs.sqldelight.native)

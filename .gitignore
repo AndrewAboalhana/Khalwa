@@ -17,3 +17,6 @@ iosApp/iosApp.xcodeproj
 keystore.properties
 *.jks
 *.keystore
+
+google-services.json
+GoogleService-Info.plist

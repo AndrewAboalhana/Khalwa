@@ -86,4 +86,7 @@ class UserRepository(private val db: UserDatabase) {
 
     /** Marks a church-readings day complete. */
     fun markDayDone(day: String, bookId: Long, chapter: Long, completedAt: Long) = markDay(day, bookId, chapter, completedAt)
+
+    fun analyticsEnabled(): Boolean = setting("analytics") != "0"
+    fun setAnalyticsEnabled(on: Boolean) = putSetting("analytics", if (on) "1" else "0")
 }

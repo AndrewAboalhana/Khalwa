@@ -42,6 +42,7 @@ data class SettingsState(
     val notificationsBlocked: Boolean = false,
     val confirmWipe: Boolean = false,
     val planMode: String = "mark",
+    val analytics: Boolean = true,
 ) : UiState
 
 sealed interface SettingsIntent : UiIntent {
@@ -53,6 +54,7 @@ sealed interface SettingsIntent : UiIntent {
     data object NotificationsDenied : SettingsIntent
     data class SetTheme(val mode: String) : SettingsIntent
     data class SetPlan(val mode: String) : SettingsIntent
+    data class SetAnalytics(val on: Boolean) : SettingsIntent
     data object AskWipe : SettingsIntent
     data object DismissWipe : SettingsIntent
     data object ConfirmWipe : SettingsIntent
@@ -73,7 +75,7 @@ class SettingsViewModel(
                 val s = withContext(Dispatchers.IO) {
                     SettingsState(
                         loading = false, goal = user.weekGoal(), fontSize = user.fontSize(),
-                        planMode = user.planMode(), reminderEnabled = user.reminderEnabled(), hour = user.reminderHour(), minute = user.reminderMinute(),
+                        planMode = user.planMode(), analytics = user.analyticsEnabled(), reminderEnabled = user.reminderEnabled(), hour = user.reminderHour(), minute = user.reminderMinute(),
                     )
                 }
                 setState { s }
@@ -100,7 +102,13 @@ class SettingsViewModel(
                 if (s.reminderEnabled) scheduler.schedule(intent.hour, intent.minute)
             }
             SettingsIntent.NotificationsDenied -> setState { copy(reminderEnabled = false, notificationsBlocked = true) }
+            is SettingsIntent.SetAnalytics -> {
+                setState { copy(analytics = intent.on) }
+                com.aa.khalwa.core.analytics.Telemetry.enabled = intent.on
+                io { user.setAnalyticsEnabled(intent.on) }
+            }
             is SettingsIntent.SetPlan -> {
+                com.aa.khalwa.core.analytics.Telemetry.log("plan_changed", mapOf("plan" to intent.mode))
                 setState { copy(planMode = intent.mode) }
                 io { user.setPlanMode(intent.mode) }
             }
@@ -145,6 +153,14 @@ fun SettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(Spacing.s3),
             ) {
                 BasicText("الإعدادات", style = t.titleL.copy(color = c.ink))
+
+                BentoCard {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        BasicText("إحصائيات مجهولة", style = t.body.copy(color = c.ink), modifier = Modifier.weight(1f))
+                        KhalwaSwitch(state.analytics, onChange = { vm.onIntent(SettingsIntent.SetAnalytics(it)) })
+                    }
+                    BasicText("بتساعدنا نعرف إيه بيتستخدم. مبنبعتش نصوص ولا تسجيلات ولا أي بيانات عنك.", style = t.bodyS.copy(color = c.inkMuted))
+                }
 
                 BentoCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {

@@ -49,7 +49,10 @@ import com.aa.khalwa.navigation.*
 fun App() {
     val userRepo = koinInject<UserRepository>()
     var themeMode by remember { mutableStateOf("system") }
-    LaunchedEffect(Unit) { themeMode = withContext(Dispatchers.IO) { userRepo.themeMode() } }
+    LaunchedEffect(Unit) {
+        themeMode = withContext(Dispatchers.IO) { userRepo.themeMode() }
+        com.aa.khalwa.core.analytics.Telemetry.enabled = withContext(Dispatchers.IO) { userRepo.analyticsEnabled() }
+    }
     val dark = when (themeMode) { "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
     KhalwaTheme(darkTheme = dark) {
         var dbReady by remember { mutableStateOf(false) }

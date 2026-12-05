@@ -72,6 +72,7 @@ class OnboardingViewModel(
                         user.saveReminder(intent.enableReminder, s.hour, s.minute)
                         user.putSetting("onboarded", "1")
                     }
+                    com.aa.khalwa.core.analytics.Telemetry.log("onboarding_done", mapOf("goal" to s.goal.toString(), "reminder" to intent.enableReminder.toString()))
                     if (intent.enableReminder) scheduler.schedule(s.hour, s.minute) else scheduler.cancel()
                     emit(OnboardingEffect.Done)
                 }

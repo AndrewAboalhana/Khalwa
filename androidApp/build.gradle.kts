@@ -43,7 +43,12 @@ android {
     }
 }
 
+// Firebase is opt-in: add androidApp/google-services.json (never committed) to enable analytics.
+val hasFirebase = file("google-services.json").exists()
+if (hasFirebase) apply(plugin = "com.google.gms.google-services")
+
 dependencies {
+    if (hasFirebase) implementation(libs.firebase.analytics)
     implementation(project(":composeApp"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.koin.android)

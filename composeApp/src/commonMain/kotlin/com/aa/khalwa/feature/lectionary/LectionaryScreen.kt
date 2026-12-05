@@ -72,6 +72,7 @@ class LectionaryViewModel(
                     withContext(Dispatchers.IO) {
                         user.markDayDone(todayLocalDate().toString(), (p?.bookId ?: 0).toLong(), (p?.chapter ?: 0).toLong(), nowMillis())
                     }
+                    com.aa.khalwa.core.analytics.Telemetry.log("reading_completed", mapOf("plan" to "church"))
                     emit(LectionaryEffect.Done)
                 }
             }
