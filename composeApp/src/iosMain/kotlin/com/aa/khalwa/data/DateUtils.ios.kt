@@ -18,3 +18,5 @@ actual fun todayLocalDate(): LocalDate {
         components.day.toInt(),
     )
 }
+
+actual fun nowMillis(): Long = (NSDate().timeIntervalSince1970 * 1000.0).toLong()

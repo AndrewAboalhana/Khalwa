@@ -7,6 +7,7 @@ import com.aa.khalwa.data.UserRepository
 import com.aa.khalwa.data.content.ContentDatabase
 import com.aa.khalwa.data.user.UserDatabase
 import com.aa.khalwa.feature.reader.ReaderViewModel
+import com.aa.khalwa.feature.reflection.ReflectionViewModel
 import com.aa.khalwa.feature.today.TodayViewModel
 import org.koin.core.context.startKoin
 import org.koin.core.module.Module
@@ -25,6 +26,7 @@ val appModule = module {
     single { PlanRepository() }
     viewModelOf(::TodayViewModel)
     viewModel { params -> ReaderViewModel(params.get(), get(), get(), get()) }
+    viewModel { params -> ReflectionViewModel(params.get(), get(), get(), get()) }
 }
 
 private var started = false

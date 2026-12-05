@@ -19,6 +19,7 @@ import com.aa.khalwa.designsystem.theme.KhalwaTheme
 import com.aa.khalwa.feature.prepare.PrepareScreen
 import com.aa.khalwa.feature.placeholder.PlaceholderScreen
 import com.aa.khalwa.feature.reader.ReaderScreen
+import com.aa.khalwa.feature.reflection.ReflectionScreen
 import com.aa.khalwa.feature.today.TodayScreen
 import com.aa.khalwa.navigation.*
 
@@ -50,7 +51,13 @@ fun App() {
                         onFinish = { nav.navigate(ReflectionRoute(it)) },
                     )
                 }
-                composable<ReflectionRoute> { PlaceholderScreen("التأمل") }
+                composable<ReflectionRoute> { e ->
+                    ReflectionScreen(
+                        stopId = e.toRoute<ReflectionRoute>().stopId,
+                        onBack = { nav.popBackStack() },
+                        onDone = { nav.popBackStack(TodayRoute, inclusive = false) },
+                    )
+                }
             }
             val showTabs = dest?.hasRoute<ReaderRoute>() != true && dest?.hasRoute<ReflectionRoute>() != true
             if (showTabs) GlassTabBar(

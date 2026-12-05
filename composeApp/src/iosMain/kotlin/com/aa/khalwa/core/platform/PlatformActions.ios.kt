@@ -20,3 +20,13 @@ actual fun rememberShareText(): (String) -> Unit = remember {
         root?.presentViewController(vc, animated = true, completion = null)
     }
 }
+
+@Composable
+actual fun rememberOpenAppSettings(): () -> Unit = remember {
+    {
+        val url = platform.Foundation.NSURL.URLWithString(platform.UIKit.UIApplicationOpenSettingsURLString)
+        if (url != null) {
+            UIApplication.sharedApplication.openURL(url, options = emptyMap<Any?, Any>(), completionHandler = null)
+        }
+    }
+}

@@ -36,4 +36,7 @@ class UserRepository(private val db: UserDatabase) {
         if (!highlighted && note.isNullOrBlank()) db.userQueries.deleteMark(bookId, chapter, verse)
         else db.userQueries.upsertMark(bookId, chapter, verse, if (highlighted) 1L else 0L, note?.takeIf { it.isNotBlank() })
     }
+
+    fun addReflection(createdAt: Long, ref: String, audioPath: String?, text: String?) =
+        db.userQueries.insertReflection(createdAt, ref, audioPath, text)
 }

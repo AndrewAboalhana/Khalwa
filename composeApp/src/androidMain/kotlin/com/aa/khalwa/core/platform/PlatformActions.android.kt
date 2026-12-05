@@ -32,3 +32,17 @@ actual fun rememberShareText(): (String) -> Unit {
         }
     }
 }
+
+@Composable
+actual fun rememberOpenAppSettings(): () -> Unit {
+    val ctx = LocalContext.current
+    return remember(ctx) {
+        {
+            val i = Intent(
+                android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                android.net.Uri.fromParts("package", ctx.packageName, null),
+            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            ctx.startActivity(i)
+        }
+    }
+}
