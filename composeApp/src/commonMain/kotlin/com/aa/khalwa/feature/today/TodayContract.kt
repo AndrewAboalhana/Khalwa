@@ -15,10 +15,12 @@ data class TodayState(
     val totalGoalWeeks: Int = 0,
     val todayDone: Boolean = false,
     val error: Boolean = false,
+    val daysAway: Int = 0,
 ) : UiState
 
 sealed interface TodayIntent : UiIntent {
     data object Load : TodayIntent
+    data object Refresh : TodayIntent
     data object StartStop : TodayIntent
 }
 

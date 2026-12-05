@@ -8,3 +8,6 @@ actual fun todayLocalDate(): LocalDate {
 }
 
 actual fun nowMillis(): Long = System.currentTimeMillis()
+
+actual fun formatDate(millis: Long): String =
+    java.text.SimpleDateFormat("d MMMM", java.util.Locale("ar")).format(java.util.Date(millis))

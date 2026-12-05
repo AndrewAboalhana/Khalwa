@@ -21,3 +21,10 @@ actual fun todayLocalDate(): LocalDate {
 }
 
 actual fun nowMillis(): Long = (NSDate().timeIntervalSince1970 * 1000.0).toLong()
+
+actual fun formatDate(millis: Long): String {
+    val f = platform.Foundation.NSDateFormatter()
+    f.dateFormat = "d MMMM"
+    f.locale = platform.Foundation.NSLocale("ar")
+    return f.stringFromDate(NSDate.dateWithTimeIntervalSince1970(millis / 1000.0))
+}

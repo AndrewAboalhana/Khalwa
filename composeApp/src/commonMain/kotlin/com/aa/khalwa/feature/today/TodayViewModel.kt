@@ -21,8 +21,8 @@ class TodayViewModel(
 
     override fun handle(intent: TodayIntent) {
         when (intent) {
-            TodayIntent.Load -> viewModelScope.launch {
-                setState { copy(loading = true, error = false) }
+            TodayIntent.Load, TodayIntent.Refresh -> viewModelScope.launch {
+                if (intent == TodayIntent.Load) setState { copy(loading = true, error = false) }
                 try {
                     val today = todayLocalDate()
                     val result = withContext(Dispatchers.IO) { loadData(today) }
@@ -40,6 +40,7 @@ class TodayViewModel(
                                 weekGoal = result.weekGoal,
                                 totalGoalWeeks = result.totalGoalWeeks,
                                 todayDone = result.todayDone,
+                                daysAway = result.daysAway,
                             )
                         }
                     }
@@ -60,7 +61,8 @@ class TodayViewModel(
         val goal = user.weekGoal()
         val weekDone = StreakCalculator.weekDone(completed, today)
         val totalGoalWeeks = StreakCalculator.totalGoalWeeks(completed, goal, today)
-        return LoadResult(stop, weekDone, goal, totalGoalWeeks, todayDone)
+        val away = user.daysSinceLastReading(today) ?: 0
+        return LoadResult(stop, weekDone, goal, totalGoalWeeks, todayDone, away)
     }
 
     private data class LoadResult(
@@ -69,5 +71,6 @@ class TodayViewModel(
         val weekGoal: Int,
         val totalGoalWeeks: Int,
         val todayDone: Boolean,
+        val daysAway: Int,
     )
 }
