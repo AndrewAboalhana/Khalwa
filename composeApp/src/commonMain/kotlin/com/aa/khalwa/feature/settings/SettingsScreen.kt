@@ -186,7 +186,7 @@ fun SettingsScreen(
                             Box(
                                 Modifier.background(if (on) c.brand else c.surfaceSunken, Radius.pill)
                                     .clickable { vm.onIntent(SettingsIntent.SetPlan(mode)) }
-                                    .padding(horizontal = Spacing.s4, vertical = Spacing.s3),
+                                    .padding(horizontal = Spacing.s3, vertical = Spacing.s3),
                             ) {
                                 BasicText(label, style = t.label.copy(color = if (on) c.onBrand else c.inkMuted))
                             }
