@@ -94,3 +94,16 @@ Known nits: Figma time text "٩:٠٠ م" shows wrong bidi order; Journey-empty h
 
 ## 11. How to work with Andrew
 Senior Android dev (Vodafone Egypt), knows Compose/MVI/Koin well. Prefers short answers, decisions over option lists. Say what you did and what's next in a few lines. Flag risks honestly instead of guessing. Confirm builds actually ran before claiming success.
+
+
+## 12. Status update (Dec 2026, branch feat/mvp)
+Built and CI-green (android, ios-simulator, ios-unsigned-ipa): T1-T13. Nothing has been run on a real device by Claude; Andrew tests the unsigned IPA via Sideloadly.
+Decisions: data/sync local-only for MVP; analytics = Firebase Analytics (privacy-first, no identifiers; T19); daily reading = fixed Mark plan (61 stops) with Katameros church readings as an alternative in Settings; notifications are local on-device.
+Technical notes:
+- `content.db` is versioned (`CONTENT_DB_VERSION = 2`, adds `text_plain` for diacritics-insensitive search). Normalization must stay identical in `tools/add_text_plain.py`, `tools/build_content_db.py::normalize_ar` and Kotlin `normalizeArabic`.
+- iOS DB lives in Application Support/khalwa; resources are read with `Res.readBytes("files/...")`.
+- Kotlin/Native: ObjC category members need explicit imports (`platform.Foundation.timeIntervalSince1970`, `platform.AVFAudio.setActive`); `memcpy` is in `platform.posix`.
+- A trailing lambda binds to the last parameter: use named `onChange =`.
+- CI iOS simulator job uses `-destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=NO`.
+- Katameros: `GET https://api.katameros.app/readings/gregorian/dd-MM-yyyy?languageId=3`, cached per date in the `setting` table.
+- `verse_mark` table has no migration: older dev installs need a fresh install.
