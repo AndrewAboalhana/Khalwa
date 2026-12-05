@@ -3,11 +3,18 @@ options:
   bundleIdPrefix: com.aa
   deploymentTarget:
     iOS: "16.0"
+packages:
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    from: 11.0.0
 targets:
   iosApp:
     type: application
     platform: iOS
     sources: [iosApp]
+    dependencies:
+      - package: Firebase
+        product: FirebaseAnalytics
     info:
       path: iosApp/Info.plist
       properties:
