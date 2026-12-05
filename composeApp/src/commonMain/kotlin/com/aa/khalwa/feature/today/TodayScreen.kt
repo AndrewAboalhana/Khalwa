@@ -17,7 +17,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun TodayScreen(onOpenReader: (String) -> Unit, vm: TodayViewModel = koinViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) {
-        vm.effects.collect { if (it is TodayEffect.OpenReader) onOpenReader(it.ref) }
+        vm.effects.collect { if (it is TodayEffect.OpenReader) onOpenReader(it.stopId) }
     }
     val c = KhalwaTheme.colors
     val t = KhalwaTheme.typography
