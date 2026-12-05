@@ -148,6 +148,7 @@ private fun RecorderCard(state: ReflectionState, onStart: () -> Unit, onStop: ()
             }
             RecState.Recorded -> {
                 BasicText("اتسجّل ${clock(state.seconds)}", style = t.body.copy(color = c.growth))
+                state.audioPath?.let { PlayButton(it) }
                 KhalwaButton("امسح التسجيل", onDelete, kind = ButtonKind.Outline)
             }
         }

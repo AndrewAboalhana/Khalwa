@@ -64,6 +64,9 @@ SELECT * FROM verse_mark WHERE book_id = ? AND chapter = ?;
 upsertMark:
 INSERT OR REPLACE INTO verse_mark(book_id, chapter, verse, highlighted, note) VALUES (?, ?, ?, ?, ?);
 
+selectNotes:
+SELECT * FROM verse_mark WHERE note IS NOT NULL ORDER BY book_id, chapter, verse;
+
 deleteMark:
 DELETE FROM verse_mark WHERE book_id = ? AND chapter = ? AND verse = ?;
 

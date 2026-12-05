@@ -34,6 +34,7 @@ class UserRepository(private val db: UserDatabase) {
     fun setFontSize(v: Float) = db.userQueries.putSetting("font_size", v.toString())
 
     fun marks(bookId: Long, chapter: Long) = db.userQueries.selectMarks(bookId, chapter).executeAsList()
+    fun notes() = db.userQueries.selectNotes().executeAsList()
     fun saveMark(bookId: Long, chapter: Long, verse: Long, highlighted: Boolean, note: String?) {
         if (!highlighted && note.isNullOrBlank()) db.userQueries.deleteMark(bookId, chapter, verse)
         else db.userQueries.upsertMark(bookId, chapter, verse, if (highlighted) 1L else 0L, note?.takeIf { it.isNotBlank() })

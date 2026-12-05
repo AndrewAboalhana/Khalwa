@@ -112,10 +112,12 @@ fun LectionaryScreen(onBack: () -> Unit, onDone: () -> Unit, vm: LectionaryViewM
                         BasicText("قراءات النهارده", style = t.titleL.copy(color = c.ink))
                         data.copticDate?.let { BasicText("التاريخ القبطي: $it", style = t.bodyS.copy(color = c.inkMuted)) }
                     }
+                    // Keys are positional: the API reuses ids across sections, which crashed LazyColumn.
+                    var n = 0
                     for (section in data.sections) {
-                        item(key = "s${section.id}") { BasicText(section.title, style = t.titleM.copy(color = c.goldInk)) }
+                        item(key = "h${n++}") { BasicText(section.title, style = t.titleM.copy(color = c.goldInk)) }
                         for (sub in section.subSections) for (reading in sub.readings) {
-                            item(key = "s${section.id}-${sub.id}-${reading.id}") { ReadingCard(sub.title, reading) }
+                            item(key = "r${n++}") { ReadingCard(sub.title, reading) }
                         }
                     }
                     item { Spacer(Modifier.height(Spacing.s2)) }

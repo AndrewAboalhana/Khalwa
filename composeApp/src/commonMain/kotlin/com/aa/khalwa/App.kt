@@ -103,7 +103,10 @@ fun App() {
                     )
                 }
                 composable<JourneyRoute> {
-                    JourneyScreen(onStartToday = { nav.navigate(TodayRoute) { launchSingleTop = true } })
+                    JourneyScreen(
+                        onStartToday = { nav.navigate(TodayRoute) { launchSingleTop = true } },
+                        onOpenVerse = { b, ch, v -> nav.navigate(ReaderRoute(bookId = b, chapter = ch, verse = v)) },
+                    )
                 }
                 composable<DoneRoute> { DoneScreen(onBackToToday = { nav.popBackStack(TodayRoute, inclusive = false) }) }
                 composable<ReaderRoute> { e ->

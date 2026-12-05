@@ -61,15 +61,17 @@ class ReaderViewModel(
                 return@launch
             }
             val (name, font, chapterCount) = extra
+            // Locals: inside setState{} a bare `chapter` would resolve to the state field, not this ViewModel.
+            val ch = chapter
             setState {
                 copy(
                     loading = false,
                     stopId = stop?.id ?: "",
-                    title = stop?.title ?: "$name $chapter",
-                    ref = stop?.ref ?: "$name $chapter",
+                    title = stop?.title ?: "$name $ch",
+                    ref = stop?.ref ?: "$name $ch",
                     context = stop?.context ?: "",
                     bookName = name,
-                    chapter = chapter,
+                    chapter = ch,
                     chapterCount = chapterCount,
                     fontSize = font,
                     verses = rows.map {

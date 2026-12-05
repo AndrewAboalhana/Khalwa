@@ -14,6 +14,8 @@ import com.aa.khalwa.core.mvi.MviViewModel
 import com.aa.khalwa.core.mvi.UiEffect
 import com.aa.khalwa.core.mvi.UiIntent
 import com.aa.khalwa.core.mvi.UiState
+import androidx.compose.foundation.clickable
+import com.aa.khalwa.data.BibleRepository
 import com.aa.khalwa.data.StreakCalculator
 import com.aa.khalwa.data.UserRepository
 import com.aa.khalwa.data.formatDate
@@ -28,7 +30,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.koin.compose.viewmodel.koinViewModel
 
-data class ReflectionItem(val id: Long, val ref: String, val date: String, val snippet: String, val hasAudio: Boolean)
+data class ReflectionItem(val id: Long, val ref: String, val date: String, val text: String, val audioPath: String?)
+data class NoteItem(val bookId: Long, val chapter: Int, val verse: Int, val ref: String, val note: String)
 
 data class JourneyState(
     val loading: Boolean = true,
@@ -39,6 +42,7 @@ data class JourneyState(
     val totalGoalWeeks: Int = 0,
     val daysAway: Int = 0,
     val reflections: List<ReflectionItem> = emptyList(),
+    val notes: List<NoteItem> = emptyList(),
 ) : UiState {
     val isEmpty: Boolean get() = totalDays == 0 && reflections.isEmpty()
 }
@@ -46,7 +50,7 @@ data class JourneyState(
 sealed interface JourneyIntent : UiIntent { data object Load : JourneyIntent }
 sealed interface JourneyEffect : UiEffect
 
-class JourneyViewModel(private val user: UserRepository) : MviViewModel<JourneyState, JourneyIntent, JourneyEffect>(JourneyState()) {
+class JourneyViewModel(private val user: UserRepository, private val bible: BibleRepository) : MviViewModel<JourneyState, JourneyIntent, JourneyEffect>(JourneyState()) {
     init { onIntent(JourneyIntent.Load) }
 
     override fun handle(intent: JourneyIntent) {
@@ -66,8 +70,12 @@ class JourneyViewModel(private val user: UserRepository) : MviViewModel<JourneyS
                         reflections = user.reflections().map {
                             ReflectionItem(
                                 id = it.id, ref = it.ref, date = formatDate(it.created_at),
-                                snippet = it.text?.take(120) ?: "", hasAudio = it.audio_path != null,
+                                text = it.text ?: "", audioPath = it.audio_path,
                             )
+                        },
+                        notes = user.notes().map {
+                            val book = bible.bookName(it.book_id)
+                            NoteItem(it.book_id, it.chapter.toInt(), it.verse.toInt(), "$book ${it.chapter.toInt().toArabicDigits()}: ${it.verse.toInt().toArabicDigits()}", it.note ?: "")
                         },
                     )
                 }
@@ -80,7 +88,7 @@ class JourneyViewModel(private val user: UserRepository) : MviViewModel<JourneyS
 }
 
 @Composable
-fun JourneyScreen(onStartToday: () -> Unit, vm: JourneyViewModel = koinViewModel()) {
+fun JourneyScreen(onStartToday: () -> Unit, onOpenVerse: (bookId: Long, chapter: Int, verse: Int) -> Unit, vm: JourneyViewModel = koinViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     LifecycleResumeEffect(Unit) {
         vm.onIntent(JourneyIntent.Load)
@@ -130,8 +138,18 @@ fun JourneyScreen(onStartToday: () -> Unit, vm: JourneyViewModel = koinViewModel
                     items(state.reflections, key = { it.id }) { r ->
                         BentoCard {
                             BasicText("${r.ref} · ${r.date}", style = t.label.copy(color = c.goldInk))
-                            if (r.snippet.isNotEmpty()) BasicText(r.snippet, style = t.body.copy(color = c.ink))
-                            if (r.hasAudio) BasicText("فيه تسجيل صوتي", style = t.bodyS.copy(color = c.inkMuted))
+                            if (r.text.isNotEmpty()) BasicText(r.text, style = t.body.copy(color = c.ink))
+                            r.audioPath?.let { PlayButton(it) }
+                        }
+                    }
+                }
+                if (state.notes.isNotEmpty()) {
+                    item { BasicText("ملاحظاتي على الآيات", style = t.titleM.copy(color = c.ink)) }
+                    items(state.notes.size, key = { "n$it" }) { i ->
+                        val n = state.notes[i]
+                        BentoCard(Modifier.clickable { onOpenVerse(n.bookId, n.chapter, n.verse) }) {
+                            BasicText(n.ref, style = t.label.copy(color = c.goldInk))
+                            BasicText(n.note, style = t.body.copy(color = c.ink))
                         }
                     }
                 }
