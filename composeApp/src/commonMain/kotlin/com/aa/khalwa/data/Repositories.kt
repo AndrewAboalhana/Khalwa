@@ -76,4 +76,14 @@ class UserRepository(private val db: UserDatabase) {
 
     fun themeMode(): String = setting("theme_mode") ?: "system"
     fun setThemeMode(mode: String) = putSetting("theme_mode", mode)
+
+    /** Drops cached church readings older than [keepFrom] (cache keys sort by date). */
+    fun pruneLectionaryCache(keepFrom: String) = db.userQueries.pruneLectionaryCache(keepFrom)
+
+    /** "mark" = fixed Mark plan, "church" = daily church lectionary. */
+    fun planMode(): String = setting("plan_mode") ?: "mark"
+    fun setPlanMode(mode: String) = putSetting("plan_mode", mode)
+
+    /** Marks a church-readings day complete. */
+    fun markDayDone(day: String, bookId: Long, chapter: Long, completedAt: Long) = markDay(day, bookId, chapter, completedAt)
 }

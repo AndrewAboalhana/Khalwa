@@ -11,3 +11,4 @@ import kotlinx.serialization.Serializable
 @Serializable data class ChapterPickerRoute(val bookId: Long)
 @Serializable data object SettingsRoute
 @Serializable data object SearchRoute
+@Serializable data object LectionaryRoute

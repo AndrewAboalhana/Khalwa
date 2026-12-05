@@ -78,3 +78,6 @@ DELETE FROM verse_mark;
 
 deleteAllSettings:
 DELETE FROM setting;
+
+pruneLectionaryCache:
+DELETE FROM setting WHERE key LIKE 'lect_%' AND key < ?;

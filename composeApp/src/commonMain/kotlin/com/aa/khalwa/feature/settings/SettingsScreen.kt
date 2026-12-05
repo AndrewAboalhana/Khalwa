@@ -41,6 +41,7 @@ data class SettingsState(
     val minute: Int = 0,
     val notificationsBlocked: Boolean = false,
     val confirmWipe: Boolean = false,
+    val planMode: String = "mark",
 ) : UiState
 
 sealed interface SettingsIntent : UiIntent {
@@ -51,6 +52,7 @@ sealed interface SettingsIntent : UiIntent {
     data class SetTime(val hour: Int, val minute: Int) : SettingsIntent
     data object NotificationsDenied : SettingsIntent
     data class SetTheme(val mode: String) : SettingsIntent
+    data class SetPlan(val mode: String) : SettingsIntent
     data object AskWipe : SettingsIntent
     data object DismissWipe : SettingsIntent
     data object ConfirmWipe : SettingsIntent
@@ -71,7 +73,7 @@ class SettingsViewModel(
                 val s = withContext(Dispatchers.IO) {
                     SettingsState(
                         loading = false, goal = user.weekGoal(), fontSize = user.fontSize(),
-                        reminderEnabled = user.reminderEnabled(), hour = user.reminderHour(), minute = user.reminderMinute(),
+                        planMode = user.planMode(), reminderEnabled = user.reminderEnabled(), hour = user.reminderHour(), minute = user.reminderMinute(),
                     )
                 }
                 setState { s }
@@ -98,6 +100,10 @@ class SettingsViewModel(
                 if (s.reminderEnabled) scheduler.schedule(intent.hour, intent.minute)
             }
             SettingsIntent.NotificationsDenied -> setState { copy(reminderEnabled = false, notificationsBlocked = true) }
+            is SettingsIntent.SetPlan -> {
+                setState { copy(planMode = intent.mode) }
+                io { user.setPlanMode(intent.mode) }
+            }
             is SettingsIntent.SetTheme -> io { user.setThemeMode(intent.mode) }
             SettingsIntent.AskWipe -> setState { copy(confirmWipe = true) }
             SettingsIntent.DismissWipe -> setState { copy(confirmWipe = false) }
@@ -154,6 +160,23 @@ fun SettingsScreen(
                         BasicText("الإشعارات مقفولة من إعدادات الموبايل.", style = t.bodyS.copy(color = c.inkMuted))
                         KhalwaButton("افتح الإعدادات", openSettings, kind = ButtonKind.Outline)
                     }
+                }
+
+                BentoCard {
+                    BasicText("قراءة النهارده", style = t.label.copy(color = c.inkMuted))
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s2)) {
+                        listOf("mark" to "وقفات مرقس", "church" to "قراءات الكنيسة").forEach { (mode, label) ->
+                            val on = state.planMode == mode
+                            Box(
+                                Modifier.background(if (on) c.brand else c.surfaceSunken, Radius.pill)
+                                    .clickable { vm.onIntent(SettingsIntent.SetPlan(mode)) }
+                                    .padding(horizontal = Spacing.s4, vertical = Spacing.s3),
+                            ) {
+                                BasicText(label, style = t.label.copy(color = if (on) c.onBrand else c.inkMuted))
+                            }
+                        }
+                    }
+                    BasicText("قراءات الكنيسة محتاجة إنترنت أول مرة في اليوم.", style = t.bodyS.copy(color = c.inkMuted))
                 }
 
                 BentoCard {

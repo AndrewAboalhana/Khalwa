@@ -39,6 +39,7 @@ import com.aa.khalwa.feature.book.BookScreen
 import com.aa.khalwa.feature.book.ChapterPickerScreen
 import com.aa.khalwa.feature.done.DoneScreen
 import com.aa.khalwa.feature.journey.JourneyScreen
+import com.aa.khalwa.feature.lectionary.LectionaryScreen
 import com.aa.khalwa.feature.reader.ReaderScreen
 import com.aa.khalwa.feature.reflection.ReflectionScreen
 import com.aa.khalwa.feature.today.TodayScreen
@@ -81,7 +82,7 @@ fun App() {
         )
         Box(Modifier.fillMaxSize().background(KhalwaTheme.colors.bg).safeDrawingPadding()) {
             NavHost(nav, startDestination = TodayRoute) {
-                composable<TodayRoute> { TodayScreen(onOpenReader = { nav.navigate(ReaderRoute(stopId = it)) }, onOpenSettings = { nav.navigate(SettingsRoute) }) }
+                composable<TodayRoute> { TodayScreen(onOpenReader = { nav.navigate(ReaderRoute(stopId = it)) }, onOpenSettings = { nav.navigate(SettingsRoute) }, onOpenLectionary = { nav.navigate(LectionaryRoute) }) }
                 composable<BookRoute> {
                     BookScreen(onOpenBook = { nav.navigate(ChapterPickerRoute(it)) }, onSearch = { nav.navigate(SearchRoute) })
                 }
@@ -109,6 +110,12 @@ fun App() {
                         onFinish = { nav.navigate(ReflectionRoute(it)) },
                     )
                 }
+                composable<LectionaryRoute> {
+                    LectionaryScreen(
+                        onBack = { nav.popBackStack() },
+                        onDone = { nav.navigate(DoneRoute) { popUpTo<TodayRoute>() } },
+                    )
+                }
                 composable<SettingsRoute> {
                     SettingsScreen(
                         onBack = { nav.popBackStack() },
@@ -127,7 +134,7 @@ fun App() {
                 }
             }
             if (!rememberIsOnline()) OfflineBanner(Modifier.align(Alignment.TopCenter).padding(horizontal = 20.dp, vertical = 8.dp))
-            val showTabs = dest?.hasRoute<ReaderRoute>() != true && dest?.hasRoute<ReflectionRoute>() != true && dest?.hasRoute<DoneRoute>() != true && dest?.hasRoute<ChapterPickerRoute>() != true && dest?.hasRoute<SettingsRoute>() != true && dest?.hasRoute<SearchRoute>() != true
+            val showTabs = dest?.hasRoute<ReaderRoute>() != true && dest?.hasRoute<ReflectionRoute>() != true && dest?.hasRoute<DoneRoute>() != true && dest?.hasRoute<ChapterPickerRoute>() != true && dest?.hasRoute<SettingsRoute>() != true && dest?.hasRoute<SearchRoute>() != true && dest?.hasRoute<LectionaryRoute>() != true
             if (showTabs) GlassTabBar(
                 items = tabs, selected = selected,
                 onSelect = { key ->

@@ -26,7 +26,9 @@ class TodayViewModel(
                 try {
                     val today = todayLocalDate()
                     val result = withContext(Dispatchers.IO) { loadData(today) }
-                    if (result.stop == null) {
+                    if (result.planMode == "church") {
+                        setState { copy(loading = false, planMode = "church", todayDone = result.todayDone, daysAway = result.daysAway, weekDone = result.weekDone, weekGoal = result.weekGoal, totalGoalWeeks = result.totalGoalWeeks) }
+                    } else if (result.stop == null) {
                         setState { copy(loading = false, error = true) }
                     } else {
                         setState {
@@ -41,6 +43,7 @@ class TodayViewModel(
                                 totalGoalWeeks = result.totalGoalWeeks,
                                 todayDone = result.todayDone,
                                 daysAway = result.daysAway,
+                                planMode = "mark",
                             )
                         }
                     }
@@ -49,6 +52,7 @@ class TodayViewModel(
                 }
             }
             TodayIntent.StartStop -> emit(TodayEffect.OpenReader(state.value.stopId))
+            TodayIntent.OpenChurchReadings -> emit(TodayEffect.OpenLectionary)
         }
     }
 
@@ -57,12 +61,13 @@ class TodayViewModel(
         val todayStr = today.toString()
         val todayDone = user.isDayDone(todayStr)
         val stopIndex = if (todayDone) (completed.size - 1).coerceAtLeast(0) else completed.size
-        val stop = plan.stopAt(stopIndex)
+        val mode = user.planMode()
+        val stop = if (mode == "church") null else plan.stopAt(stopIndex)
         val goal = user.weekGoal()
         val weekDone = StreakCalculator.weekDone(completed, today)
         val totalGoalWeeks = StreakCalculator.totalGoalWeeks(completed, goal, today)
         val away = user.daysSinceLastReading(today) ?: 0
-        return LoadResult(stop, weekDone, goal, totalGoalWeeks, todayDone, away)
+        return LoadResult(stop, weekDone, goal, totalGoalWeeks, todayDone, away, mode)
     }
 
     private data class LoadResult(
@@ -72,5 +77,6 @@ class TodayViewModel(
         val totalGoalWeeks: Int,
         val todayDone: Boolean,
         val daysAway: Int,
+        val planMode: String,
     )
 }

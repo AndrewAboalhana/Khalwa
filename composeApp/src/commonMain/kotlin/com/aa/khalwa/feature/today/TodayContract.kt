@@ -16,14 +16,17 @@ data class TodayState(
     val todayDone: Boolean = false,
     val error: Boolean = false,
     val daysAway: Int = 0,
+    val planMode: String = "mark",
 ) : UiState
 
 sealed interface TodayIntent : UiIntent {
     data object Load : TodayIntent
     data object Refresh : TodayIntent
     data object StartStop : TodayIntent
+    data object OpenChurchReadings : TodayIntent
 }
 
 sealed interface TodayEffect : UiEffect {
     data class OpenReader(val stopId: String) : TodayEffect
+    data object OpenLectionary : TodayEffect
 }

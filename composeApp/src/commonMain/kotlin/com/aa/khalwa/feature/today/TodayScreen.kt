@@ -17,10 +17,15 @@ import com.aa.khalwa.designsystem.theme.Spacing
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
-fun TodayScreen(onOpenReader: (String) -> Unit, onOpenSettings: () -> Unit, vm: TodayViewModel = koinViewModel()) {
+fun TodayScreen(onOpenReader: (String) -> Unit, onOpenSettings: () -> Unit, onOpenLectionary: () -> Unit, vm: TodayViewModel = koinViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) {
-        vm.effects.collect { if (it is TodayEffect.OpenReader) onOpenReader(it.stopId) }
+        vm.effects.collect {
+            when (it) {
+                is TodayEffect.OpenReader -> onOpenReader(it.stopId)
+                TodayEffect.OpenLectionary -> onOpenLectionary()
+            }
+        }
     }
     LifecycleResumeEffect(Unit) {
         vm.onIntent(TodayIntent.Refresh)
@@ -42,6 +47,19 @@ fun TodayScreen(onOpenReader: (String) -> Unit, onOpenSettings: () -> Unit, vm: 
             state.error -> BentoCard {
                 BasicText("حصلت مشكلة. مفيش حاجة ضاعت.", style = t.body.copy(color = c.ink))
                 KhalwaButton("جرّب تاني", { vm.onIntent(TodayIntent.Load) })
+            }
+            state.planMode == "church" -> {
+                if (state.daysAway >= 7 && !state.todayDone) WelcomeBackCard(state.totalGoalWeeks)
+                HeroCard {
+                    BasicText(if (state.todayDone) "قراءات النهارده تمّت" else "قراءات الكنيسة", style = t.label.copy(color = c.onDeep))
+                    BasicText("قراءات النهارده", style = t.titleL.copy(color = c.onDeep))
+                    BasicText("من القطمارس، بالنص الكامل", style = t.bodyS.copy(color = c.onDeep))
+                }
+                BentoCard {
+                    BasicText("أسبوعك", style = t.label.copy(color = c.inkMuted))
+                    WeekStreak(done = state.weekDone, goal = state.weekGoal)
+                }
+                KhalwaButton(if (state.todayDone) "اقرأها تاني" else "اقرأ قراءات النهارده", { vm.onIntent(TodayIntent.OpenChurchReadings) }, kind = if (state.todayDone) ButtonKind.Outline else ButtonKind.Gold)
             }
             else -> {
                 if (state.daysAway >= 7 && !state.todayDone) WelcomeBackCard(state.totalGoalWeeks)
