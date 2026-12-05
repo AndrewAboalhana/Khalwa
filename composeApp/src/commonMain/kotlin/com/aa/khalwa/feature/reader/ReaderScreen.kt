@@ -61,7 +61,7 @@ fun ReaderScreen(route: ReaderRoute, onBack: () -> Unit, onFinish: (String) -> U
                     }
                 }
                 else -> {
-                    LazyColumn(
+                    key(state.chapter) { LazyColumn(
                         Modifier.weight(1f).fillMaxWidth(),
                         contentPadding = PaddingValues(horizontal = Spacing.s4, vertical = Spacing.s2),
                         verticalArrangement = Arrangement.spacedBy(Spacing.s2),
@@ -80,6 +80,16 @@ fun ReaderScreen(route: ReaderRoute, onBack: () -> Unit, onFinish: (String) -> U
                             VerseRow(v, state.fontSize) { vm.onIntent(ReaderIntent.SelectVerse(v.n)) }
                         }
                         item { Spacer(Modifier.height(Spacing.s5)) }
+                    } }
+                    if (!state.isStop && state.chapterCount > 1) {
+                        Row(Modifier.padding(Spacing.s4), horizontalArrangement = Arrangement.spacedBy(Spacing.s3)) {
+                            if (state.chapter > 1) Box(Modifier.weight(1f)) {
+                                KhalwaButton("السابق", { vm.onIntent(ReaderIntent.GoToChapter(state.chapter - 1)) }, kind = ButtonKind.Outline)
+                            }
+                            if (state.chapter < state.chapterCount) Box(Modifier.weight(1f)) {
+                                KhalwaButton("التالي", { vm.onIntent(ReaderIntent.GoToChapter(state.chapter + 1)) })
+                            }
+                        }
                     }
                     if (state.isStop) {
                         Box(Modifier.padding(Spacing.s4)) {

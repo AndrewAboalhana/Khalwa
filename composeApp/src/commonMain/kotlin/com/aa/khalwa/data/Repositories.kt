@@ -2,6 +2,7 @@ package com.aa.khalwa.data
 
 import com.aa.khalwa.data.content.ContentDatabase
 import com.aa.khalwa.data.user.UserDatabase
+import kotlinx.datetime.daysUntil
 
 class BibleRepository(private val db: ContentDatabase) {
     fun books() = db.contentQueries.selectBooks().executeAsList()
@@ -39,4 +40,24 @@ class UserRepository(private val db: UserDatabase) {
 
     fun addReflection(createdAt: Long, ref: String, audioPath: String?, text: String?) =
         db.userQueries.insertReflection(createdAt, ref, audioPath, text)
+
+    /** Days since the most recent completed reading day, or null if there are none. */
+    fun daysSinceLastReading(today: kotlinx.datetime.LocalDate): Int? {
+        val last = completedDays().firstOrNull()?.let { runCatching { kotlinx.datetime.LocalDate.parse(it) }.getOrNull() } ?: return null
+        return last.daysUntil(today)
+    }
+
+    fun setting(key: String): String? = db.userQueries.getSetting(key).executeAsOneOrNull()
+    fun putSetting(key: String, value: String) = db.userQueries.putSetting(key, value)
+
+    fun isOnboarded(): Boolean = setting("onboarded") == "1"
+    fun setWeekGoal(goal: Int) = putSetting("weekly_goal", goal.toString())
+    fun reminderEnabled(): Boolean = setting("reminder_enabled") == "1"
+    fun reminderHour(): Int = setting("reminder_hour")?.toIntOrNull() ?: 21
+    fun reminderMinute(): Int = setting("reminder_minute")?.toIntOrNull() ?: 0
+    fun saveReminder(enabled: Boolean, hour: Int, minute: Int) {
+        putSetting("reminder_enabled", if (enabled) "1" else "0")
+        putSetting("reminder_hour", hour.toString())
+        putSetting("reminder_minute", minute.toString())
+    }
 }

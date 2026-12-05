@@ -18,6 +18,10 @@ import com.aa.khalwa.designsystem.components.TabItem
 import com.aa.khalwa.designsystem.theme.KhalwaTheme
 import com.aa.khalwa.feature.prepare.PrepareScreen
 import com.aa.khalwa.feature.placeholder.PlaceholderScreen
+import com.aa.khalwa.feature.book.BookScreen
+import com.aa.khalwa.feature.book.ChapterPickerScreen
+import com.aa.khalwa.feature.done.DoneScreen
+import com.aa.khalwa.feature.journey.JourneyScreen
 import com.aa.khalwa.feature.reader.ReaderScreen
 import com.aa.khalwa.feature.reflection.ReflectionScreen
 import com.aa.khalwa.feature.today.TodayScreen
@@ -42,8 +46,18 @@ fun App() {
         Box(Modifier.fillMaxSize().background(KhalwaTheme.colors.bg).safeDrawingPadding()) {
             NavHost(nav, startDestination = TodayRoute) {
                 composable<TodayRoute> { TodayScreen(onOpenReader = { nav.navigate(ReaderRoute(stopId = it)) }) }
-                composable<BookRoute> { PlaceholderScreen("الكتاب") }
-                composable<JourneyRoute> { PlaceholderScreen("رحلتي") }
+                composable<BookRoute> { BookScreen(onOpenBook = { nav.navigate(ChapterPickerRoute(it)) }) }
+                composable<ChapterPickerRoute> { e ->
+                    ChapterPickerScreen(
+                        bookId = e.toRoute<ChapterPickerRoute>().bookId,
+                        onBack = { nav.popBackStack() },
+                        onOpenChapter = { b, ch -> nav.navigate(ReaderRoute(bookId = b, chapter = ch)) },
+                    )
+                }
+                composable<JourneyRoute> {
+                    JourneyScreen(onStartToday = { nav.navigate(TodayRoute) { launchSingleTop = true } })
+                }
+                composable<DoneRoute> { DoneScreen(onBackToToday = { nav.popBackStack(TodayRoute, inclusive = false) }) }
                 composable<ReaderRoute> { e ->
                     ReaderScreen(
                         route = e.toRoute<ReaderRoute>(),
@@ -55,11 +69,11 @@ fun App() {
                     ReflectionScreen(
                         stopId = e.toRoute<ReflectionRoute>().stopId,
                         onBack = { nav.popBackStack() },
-                        onDone = { nav.popBackStack(TodayRoute, inclusive = false) },
+                        onDone = { nav.navigate(DoneRoute) { popUpTo<TodayRoute>() } },
                     )
                 }
             }
-            val showTabs = dest?.hasRoute<ReaderRoute>() != true && dest?.hasRoute<ReflectionRoute>() != true
+            val showTabs = dest?.hasRoute<ReaderRoute>() != true && dest?.hasRoute<ReflectionRoute>() != true && dest?.hasRoute<DoneRoute>() != true && dest?.hasRoute<ChapterPickerRoute>() != true
             if (showTabs) GlassTabBar(
                 items = tabs, selected = selected,
                 onSelect = { key ->

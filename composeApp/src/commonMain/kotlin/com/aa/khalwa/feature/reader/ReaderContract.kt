@@ -24,6 +24,7 @@ data class ReaderState(
     val selectedVerse: Int? = null,
     val bookName: String = "",
     val chapter: Int = 0,
+    val chapterCount: Int = 0,
 ) : UiState {
     val isStop: Boolean get() = stopId.isNotEmpty()
 }
@@ -36,6 +37,7 @@ sealed interface ReaderIntent : UiIntent {
     data class ToggleHighlight(val n: Int) : ReaderIntent
     data class SaveNote(val n: Int, val note: String) : ReaderIntent
     data object Finish : ReaderIntent
+    data class GoToChapter(val chapter: Int) : ReaderIntent
 }
 
 sealed interface ReaderEffect : UiEffect {

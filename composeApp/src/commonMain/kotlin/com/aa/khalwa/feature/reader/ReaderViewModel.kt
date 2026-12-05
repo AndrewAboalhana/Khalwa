@@ -21,6 +21,7 @@ class ReaderViewModel(
 
     private var bookId = 0L
     private var chapter = 0
+    private var chapterOverride: Int? = null
 
     init { onIntent(ReaderIntent.Load) }
 
@@ -36,6 +37,7 @@ class ReaderViewModel(
             is ReaderIntent.SelectVerse -> setState { copy(selectedVerse = intent.n) }
             is ReaderIntent.ToggleHighlight -> updateMark(intent.n) { it.copy(highlighted = !it.highlighted) }
             is ReaderIntent.SaveNote -> updateMark(intent.n) { it.copy(note = intent.note.takeIf { n -> n.isNotBlank() }) }
+            is ReaderIntent.GoToChapter -> { chapterOverride = intent.chapter; load() }
             ReaderIntent.Finish -> emit(ReaderEffect.OpenReflection(state.value.stopId))
         }
     }
@@ -45,20 +47,20 @@ class ReaderViewModel(
         try {
             val stop = if (route.stopId.isNotEmpty()) plan.stopById(route.stopId) else null
             bookId = stop?.let { BookCodes.idOf(it.book) } ?: route.bookId
-            chapter = stop?.chapter ?: route.chapter
+            chapter = stop?.chapter ?: chapterOverride ?: route.chapter
             val from = stop?.verseStart ?: 1
             val to = stop?.verseEnd ?: Int.MAX_VALUE
             val data = withContext(Dispatchers.IO) {
                 val rows = bible.chapter(bookId, chapter.toLong()).filter { it.verse.toInt() in from..to }
                 val marks = user.marks(bookId, chapter.toLong()).associateBy { it.verse.toInt() }
-                Triple(rows, marks, Pair(bible.bookName(bookId), user.fontSize()))
+                Triple(rows, marks, Triple(bible.bookName(bookId), user.fontSize(), bible.books().firstOrNull { it.id == bookId }?.chapters?.toInt() ?: 0))
             }
             val (rows, marks, extra) = data
             if (rows.isEmpty()) {
                 setState { copy(loading = false, error = true) }
                 return@launch
             }
-            val (name, font) = extra
+            val (name, font, chapterCount) = extra
             setState {
                 copy(
                     loading = false,
@@ -68,6 +70,7 @@ class ReaderViewModel(
                     context = stop?.context ?: "",
                     bookName = name,
                     chapter = chapter,
+                    chapterCount = chapterCount,
                     fontSize = font,
                     verses = rows.map {
                         val m = marks[it.verse.toInt()]

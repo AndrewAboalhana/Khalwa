@@ -6,6 +6,9 @@ import com.aa.khalwa.data.PlanRepository
 import com.aa.khalwa.data.UserRepository
 import com.aa.khalwa.data.content.ContentDatabase
 import com.aa.khalwa.data.user.UserDatabase
+import com.aa.khalwa.feature.book.BookViewModel
+import com.aa.khalwa.feature.done.DoneViewModel
+import com.aa.khalwa.feature.journey.JourneyViewModel
 import com.aa.khalwa.feature.reader.ReaderViewModel
 import com.aa.khalwa.feature.reflection.ReflectionViewModel
 import com.aa.khalwa.feature.today.TodayViewModel
@@ -25,6 +28,9 @@ val appModule = module {
     single { UserRepository(get()) }
     single { PlanRepository() }
     viewModelOf(::TodayViewModel)
+    viewModelOf(::DoneViewModel)
+    viewModelOf(::BookViewModel)
+    viewModelOf(::JourneyViewModel)
     viewModel { params -> ReaderViewModel(params.get(), get(), get(), get()) }
     viewModel { params -> ReflectionViewModel(params.get(), get(), get(), get()) }
 }
