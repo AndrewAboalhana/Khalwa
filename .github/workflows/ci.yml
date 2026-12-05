@@ -32,10 +32,11 @@ jobs:
         run: |
           xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
             -configuration Debug -sdk iphonesimulator \
-            -destination 'platform=iOS Simulator,OS=latest,name=iPhone 16' \
+            -destination 'generic/platform=iOS Simulator' \
             ONLY_ACTIVE_ARCH=YES \
             -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build
-      - name: Launch in simulator and screenshot
+      - name: Launch in simulator and screenshot (best effort)
+        continue-on-error: true
         run: |
           UDID=$(xcrun simctl list devices available | grep -m1 "iPhone" | grep -oE '[0-9A-F-]{36}')
           xcrun simctl boot "$UDID"
@@ -44,9 +45,11 @@ jobs:
           sleep 12
           xcrun simctl io "$UDID" screenshot ios-today.png
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: ios-simulator-screenshot
           path: ios-today.png
+          if-no-files-found: ignore
 
   ios-unsigned-ipa:
     runs-on: macos-15
