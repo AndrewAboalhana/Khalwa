@@ -69,13 +69,16 @@ class BookViewModel(private val bible: BibleRepository) : MviViewModel<BookState
 
 /** Screen K: the whole Bible, book by book. */
 @Composable
-fun BookScreen(onOpenBook: (Long) -> Unit, vm: BookViewModel = koinViewModel()) {
+fun BookScreen(onOpenBook: (Long) -> Unit, onSearch: () -> Unit, vm: BookViewModel = koinViewModel()) {
     val state by vm.state.collectAsStateWithLifecycle()
     val c = KhalwaTheme.colors
     val t = KhalwaTheme.typography
     Column(Modifier.fillMaxSize().padding(horizontal = Spacing.s4)) {
         Spacer(Modifier.height(Spacing.s6))
-        BasicText("الكتاب", style = t.titleL.copy(color = c.ink))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            BasicText("الكتاب", style = t.titleL.copy(color = c.ink), modifier = Modifier.weight(1f))
+            BasicText("بحث", style = t.label.copy(color = c.brand), modifier = Modifier.clickable(onClick = onSearch).padding(Spacing.s2))
+        }
         Spacer(Modifier.height(Spacing.s3))
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s2)) {
             TestamentChip("العهد الجديد", state.showNew) { vm.onIntent(BookIntent.ShowTestament(true)) }

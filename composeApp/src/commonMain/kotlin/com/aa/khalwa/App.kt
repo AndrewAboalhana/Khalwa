@@ -26,6 +26,7 @@ import com.aa.khalwa.resources.ic_tab_today
 import com.aa.khalwa.feature.onboarding.OnboardingScreen
 import com.aa.khalwa.core.network.rememberIsOnline
 import com.aa.khalwa.feature.prepare.PrepareScreen
+import com.aa.khalwa.feature.search.SearchScreen
 import com.aa.khalwa.feature.settings.SettingsScreen
 import com.aa.khalwa.feature.splash.SplashScreen
 import kotlinx.coroutines.delay
@@ -81,7 +82,15 @@ fun App() {
         Box(Modifier.fillMaxSize().background(KhalwaTheme.colors.bg).safeDrawingPadding()) {
             NavHost(nav, startDestination = TodayRoute) {
                 composable<TodayRoute> { TodayScreen(onOpenReader = { nav.navigate(ReaderRoute(stopId = it)) }, onOpenSettings = { nav.navigate(SettingsRoute) }) }
-                composable<BookRoute> { BookScreen(onOpenBook = { nav.navigate(ChapterPickerRoute(it)) }) }
+                composable<BookRoute> {
+                    BookScreen(onOpenBook = { nav.navigate(ChapterPickerRoute(it)) }, onSearch = { nav.navigate(SearchRoute) })
+                }
+                composable<SearchRoute> {
+                    SearchScreen(
+                        onBack = { nav.popBackStack() },
+                        onOpenVerse = { h -> nav.navigate(ReaderRoute(bookId = h.bookId, chapter = h.chapter, verse = h.verse)) },
+                    )
+                }
                 composable<ChapterPickerRoute> { e ->
                     ChapterPickerScreen(
                         bookId = e.toRoute<ChapterPickerRoute>().bookId,
@@ -118,7 +127,7 @@ fun App() {
                 }
             }
             if (!rememberIsOnline()) OfflineBanner(Modifier.align(Alignment.TopCenter).padding(horizontal = 20.dp, vertical = 8.dp))
-            val showTabs = dest?.hasRoute<ReaderRoute>() != true && dest?.hasRoute<ReflectionRoute>() != true && dest?.hasRoute<DoneRoute>() != true && dest?.hasRoute<ChapterPickerRoute>() != true && dest?.hasRoute<SettingsRoute>() != true
+            val showTabs = dest?.hasRoute<ReaderRoute>() != true && dest?.hasRoute<ReflectionRoute>() != true && dest?.hasRoute<DoneRoute>() != true && dest?.hasRoute<ChapterPickerRoute>() != true && dest?.hasRoute<SettingsRoute>() != true && dest?.hasRoute<SearchRoute>() != true
             if (showTabs) GlassTabBar(
                 items = tabs, selected = selected,
                 onSelect = { key ->

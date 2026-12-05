@@ -7,6 +7,7 @@ import kotlinx.datetime.daysUntil
 class BibleRepository(private val db: ContentDatabase) {
     fun books() = db.contentQueries.selectBooks().executeAsList()
     fun chapter(bookId: Long, chapter: Long) = db.contentQueries.selectChapter(bookId, chapter).executeAsList()
+    fun search(query: String) = db.contentQueries.searchVerses(normalizeArabic(query.trim())).executeAsList()
     fun bookName(bookId: Long): String = books().firstOrNull { it.id == bookId }?.name_ar ?: ""
 }
 

@@ -36,6 +36,15 @@ def clean(t):
     t = re.sub(r"\\[+a-zA-Z0-9]+\*?", " ", t)             # remaining markers
     return re.sub(r"\s+", " ", t).strip()
 
+_DIAC = re.compile("[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]")
+_MAP = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "ي", "ة": "ه"})
+
+
+def normalize_ar(s):
+    """Search form: no diacritics, unified alef/yeh/teh-marbuta. Keep in sync with normalizeArabic() in Kotlin."""
+    return _DIAC.sub("", s).translate(_MAP)
+
+
 def parse(text):
     code, ch, vs, verses = None, 0, None, {}
     for raw in text.splitlines():
@@ -90,7 +99,7 @@ def main():
     db = sqlite3.connect(out)
     db.executescript("""
     CREATE TABLE book (id INTEGER NOT NULL PRIMARY KEY, name_ar TEXT NOT NULL, testament TEXT NOT NULL, chapters INTEGER NOT NULL, sort INTEGER NOT NULL);
-    CREATE TABLE verse (book_id INTEGER NOT NULL, chapter INTEGER NOT NULL, verse INTEGER NOT NULL, text TEXT NOT NULL, PRIMARY KEY (book_id, chapter, verse));
+    CREATE TABLE verse (book_id INTEGER NOT NULL, chapter INTEGER NOT NULL, verse INTEGER NOT NULL, text TEXT NOT NULL, text_plain TEXT NOT NULL DEFAULT '', PRIMARY KEY (book_id, chapter, verse));
     """)
     total = 0
     for i, code in enumerate(CANON, start=1):
@@ -99,7 +108,7 @@ def main():
             continue
         chapters = max(c for c, _ in v)
         db.execute("INSERT INTO book VALUES (?,?,?,?,?)", (i, NAMES[i-1], "OT" if i <= 39 else "NT", chapters, i))
-        db.executemany("INSERT INTO verse VALUES (?,?,?,?)", [(i, c, n, t) for (c, n), t in sorted(v.items())])
+        db.executemany("INSERT INTO verse VALUES (?,?,?,?,?)", [(i, c, n, t, normalize_ar(t)) for (c, n), t in sorted(v.items())])
         total += len(v)
     db.execute("PRAGMA user_version = 1")
     db.commit(); db.execute("VACUUM"); db.close()

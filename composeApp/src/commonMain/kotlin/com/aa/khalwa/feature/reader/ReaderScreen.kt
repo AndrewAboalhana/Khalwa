@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.*
@@ -61,8 +62,17 @@ fun ReaderScreen(route: ReaderRoute, onBack: () -> Unit, onFinish: (String) -> U
                     }
                 }
                 else -> {
-                    key(state.chapter) { LazyColumn(
+                    key(state.chapter) {
+                    val listState = rememberLazyListState()
+                    LaunchedEffect(state.verses.size) {
+                        if (route.verse > 0 && state.chapter == route.chapter) {
+                            val idx = state.verses.indexOfFirst { it.n == route.verse }
+                            if (idx >= 0) listState.scrollToItem(idx + 1) // +1: header item
+                        }
+                    }
+                    LazyColumn(
                         Modifier.weight(1f).fillMaxWidth(),
+                        state = listState,
                         contentPadding = PaddingValues(horizontal = Spacing.s4, vertical = Spacing.s2),
                         verticalArrangement = Arrangement.spacedBy(Spacing.s2),
                     ) {
