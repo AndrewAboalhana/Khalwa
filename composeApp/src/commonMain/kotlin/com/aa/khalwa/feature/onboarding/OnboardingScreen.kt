@@ -124,7 +124,7 @@ fun OnboardingScreen(onDone: () -> Unit, vm: OnboardingViewModel = koinViewModel
                 BasicText("تذكير واحد بس في اليوم، بهدوء.", style = t.body.copy(color = c.inkMuted))
                 Spacer(Modifier.height(Spacing.s3))
                 BentoCard {
-                    ReminderTimePicker(state.hour, state.minute) { h, m -> vm.onIntent(OnboardingIntent.SetTime(h, m)) }
+                    ReminderTimePicker(state.hour, state.minute, onChange = { h, m -> vm.onIntent(OnboardingIntent.SetTime(h, m)) })
                 }
                 Spacer(Modifier.weight(1f))
                 KhalwaButton("كمّل", { vm.onIntent(OnboardingIntent.Next) }, kind = ButtonKind.Gold)

@@ -18,6 +18,10 @@ import com.aa.khalwa.designsystem.components.OfflineBanner
 import com.aa.khalwa.designsystem.components.TabItem
 import com.aa.khalwa.designsystem.theme.KhalwaTheme
 import com.aa.khalwa.data.UserRepository
+import com.aa.khalwa.resources.Res
+import com.aa.khalwa.resources.ic_tab_book
+import com.aa.khalwa.resources.ic_tab_journey
+import com.aa.khalwa.resources.ic_tab_today
 import com.aa.khalwa.feature.onboarding.OnboardingScreen
 import com.aa.khalwa.core.network.rememberIsOnline
 import com.aa.khalwa.feature.prepare.PrepareScreen
@@ -65,7 +69,11 @@ fun App() {
             dest?.hasRoute<JourneyRoute>() == true -> "journey"
             else -> "today"
         }
-        val tabs = listOf(TabItem("journey", "رحلتي"), TabItem("book", "الكتاب"), TabItem("today", "النهارده"))
+        val tabs = listOf(
+            TabItem("journey", "رحلتي", Res.drawable.ic_tab_journey),
+            TabItem("book", "الكتاب", Res.drawable.ic_tab_book),
+            TabItem("today", "النهارده", Res.drawable.ic_tab_today),
+        )
         Box(Modifier.fillMaxSize().background(KhalwaTheme.colors.bg).safeDrawingPadding()) {
             NavHost(nav, startDestination = TodayRoute) {
                 composable<TodayRoute> { TodayScreen(onOpenReader = { nav.navigate(ReaderRoute(stopId = it)) }, onOpenSettings = { nav.navigate(SettingsRoute) }) }

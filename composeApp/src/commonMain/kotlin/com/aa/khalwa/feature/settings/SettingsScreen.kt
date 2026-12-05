@@ -137,12 +137,12 @@ fun SettingsScreen(onBack: () -> Unit, onOpenJourney: () -> Unit, onWiped: () ->
                 BentoCard {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         BasicText("التذكير اليومي", style = t.body.copy(color = c.ink), modifier = Modifier.weight(1f))
-                        KhalwaSwitch(state.reminderEnabled) { on ->
+                        KhalwaSwitch(state.reminderEnabled, onChange = { on ->
                             if (on) permission.request() else vm.onIntent(SettingsIntent.SetReminder(false))
-                        }
+                        })
                     }
                     if (state.reminderEnabled) {
-                        ReminderTimePicker(state.hour, state.minute) { h, m -> vm.onIntent(SettingsIntent.SetTime(h, m)) }
+                        ReminderTimePicker(state.hour, state.minute, onChange = { h, m -> vm.onIntent(SettingsIntent.SetTime(h, m)) })
                     }
                     if (state.notificationsBlocked) {
                         BasicText("الإشعارات مقفولة من إعدادات الموبايل.", style = t.bodyS.copy(color = c.inkMuted))

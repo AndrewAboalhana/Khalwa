@@ -13,3 +13,7 @@ Pods/
 iosApp/iosApp.xcodeproj
 
 .kotlin/
+
+keystore.properties
+*.jks
+*.keystore

@@ -1,6 +1,10 @@
 package com.aa.khalwa.designsystem.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.ColorFilter
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -69,7 +73,7 @@ fun WeekStreak(done: Int, goal: Int, modifier: Modifier = Modifier) {
     }
 }
 
-data class TabItem(val key: String, val label: String)
+data class TabItem(val key: String, val label: String, val icon: DrawableResource? = null)
 
 @Composable
 fun GlassTabBar(items: List<TabItem>, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
@@ -89,7 +93,11 @@ fun GlassTabBar(items: List<TabItem>, selected: String, onSelect: (String) -> Un
                     .clickable { onSelect(t.key) }.padding(horizontal = Spacing.s5, vertical = Spacing.s3),
                 contentAlignment = Alignment.Center,
             ) {
-                BasicText(t.label, style = KhalwaTheme.typography.label.copy(color = if (on) c.onBrand else c.inkMuted))
+                val fg = if (on) c.onBrand else c.inkMuted
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.s2)) {
+                    if (t.icon != null) Image(painterResource(t.icon), null, Modifier.size(20.dp), colorFilter = ColorFilter.tint(fg))
+                    BasicText(t.label, style = KhalwaTheme.typography.label.copy(color = fg))
+                }
             }
         }
     }
