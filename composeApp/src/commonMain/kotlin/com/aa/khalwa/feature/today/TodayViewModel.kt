@@ -62,7 +62,7 @@ class TodayViewModel(
         val todayDone = user.isDayDone(todayStr)
         val stopIndex = if (todayDone) (completed.size - 1).coerceAtLeast(0) else completed.size
         val mode = user.planMode()
-        val stop = if (mode == "church") null else plan.stopAt(stopIndex)
+        val stop = if (mode == "church") null else plan.stopAt(stopIndex, mode)
         val goal = user.weekGoal()
         val weekDone = StreakCalculator.weekDone(completed, today)
         val totalGoalWeeks = StreakCalculator.totalGoalWeeks(completed, goal, today)

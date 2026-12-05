@@ -1,4 +1,7 @@
-# Khalwa — task board (everything is in scope, nothing is dropped)
+# Khalwa — task board
+
+Legend: [x] done and CI-green, [~] code done, an external step remains (see notes in docs/), [ ] not started.
+ (everything is in scope, nothing is dropped)
 
 Working rules for Claude Code
 - One task at a time, in order. Build (`./gradlew :composeApp:assembleDebug`) and commit before starting the next. Never leave a red build.
@@ -25,14 +28,14 @@ Working rules for Claude Code
 - [x] **T11 Dark theme.** Draw/verify every screen in dark (tokens exist in `docs/tokens.json`), follow system, manual override in Settings.
 - [x] **T12 Search (screen P).** Verse search over `content.db` (add FTS5 index to the DB build), results → Reader at that verse; diacritics-insensitive matching.
 - [x] **T13 Katameros lectionary.** Ktor client to the Katameros API (Arabic) for the day's readings alongside the Mark plan; cache offline; plan switcher.
-- [ ] **T14 Sync/backup + update prompt (R, T).** DECIDED: data is local-only for the MVP (no backend). Decide with Andrew: backend (Ktor) vs. device backup only. Then implement sync error state (R) and update prompt (T, Play in-app updates on Android).
-- [ ] **T15 Voice transcription.** Platform STT or on-device Whisper/WhisperKit on top of the saved audio; failure falls back to F (audio kept, user types). Do not promise accuracy on Egyptian speech.
+- [~] **T14 Sync/backup + update prompt (R, T).** DECIDED: data is local-only for the MVP (no backend). Decide with Andrew: backend (Ktor) vs. device backup only. Then implement sync error state (R) and update prompt (T, Play in-app updates on Android).
+- [~] **T15 Voice transcription.** Platform STT or on-device Whisper/WhisperKit on top of the saved audio; failure falls back to F (audio kept, user types). Do not promise accuracy on Egyptian speech.
 - [ ] **T16 iOS parity.** First-launch DB copy on iOS, mic/notification permissions, audio recorder actual, notification scheduling actual, run on simulator via CI (screenshots per screen). Real device/TestFlight needs an Apple Developer account (Andrew has none): until then use the unsigned IPA + Sideloadly. Never use Vodafone's enterprise certificate.
 - [ ] **T17 Design system cleanup.** Figma variables + components from `docs/tokens.json`, mirror new states into Claude Design, fix known nits (bidi time text, Arabic zero glyph).
-- [ ] **T18 Quality.** Unit tests for ViewModels/repositories, UI smoke tests, accessibility (font scaling, TalkBack), RTL QA on small/large screens, performance check on a low-end device.
-- [ ] **T19 Analytics.** Choose and add privacy-first analytics (nothing identifying) or explicitly none; document the decision.
-- [ ] **T20 Release (Android).** Play Console account, privacy policy page, store listing (Arabic), screenshots, signed AAB, internal testing track.
-- [ ] **T21 More content.** Next books/plans after Mark (same JSON format), Mark stops reviewed and corrected by church reviewer.
+- [~] **T18 Quality.** Unit tests for ViewModels/repositories, UI smoke tests, accessibility (font scaling, TalkBack), RTL QA on small/large screens, performance check on a low-end device.
+- [~] **T19 Analytics.** Choose and add privacy-first analytics (nothing identifying) or explicitly none; document the decision.
+- [~] **T20 Release (Android).** Play Console account, privacy policy page, store listing (Arabic), screenshots, signed AAB, internal testing track.
+- [~] **T21 DONE: plan "John" (24 stops, draft). More content.** Next books/plans after Mark (same JSON format), Mark stops reviewed and corrected by church reviewer.
 - [ ] **T22 Packs.** Downloadable, removable packs for commentaries, Synaxarium, Agpeya (after the legal call), and the deuterocanon (OCR + review).
 - [ ] **T23 Groups ("شلة", phase 2 product).** Shared progress, gentle nudges, no shaming; unhide the 4th tab only when ready.
 - [ ] **T24 Ask (phase 3 product).** Questions on a passage with commentary packs as sources.

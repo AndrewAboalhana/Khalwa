@@ -181,7 +181,7 @@ fun SettingsScreen(
                 BentoCard {
                     BasicText("قراءة النهارده", style = t.label.copy(color = c.inkMuted))
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s2)) {
-                        listOf("mark" to "وقفات مرقس", "church" to "قراءات الكنيسة").forEach { (mode, label) ->
+                        listOf("mark" to "وقفات مرقس", "john" to "وقفات يوحنا", "church" to "قراءات الكنيسة").forEach { (mode, label) ->
                             val on = state.planMode == mode
                             Box(
                                 Modifier.background(if (on) c.brand else c.surfaceSunken, Radius.pill)
