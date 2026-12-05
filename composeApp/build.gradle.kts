@@ -53,6 +53,7 @@ kotlin {
             implementation(libs.koin.android)
             implementation(libs.androidx.activity.compose)
             implementation(libs.ktor.client.okhttp)
+            implementation(libs.play.app.update)
             // Provided at runtime by androidApp only when google-services.json exists.
             compileOnly(libs.firebase.analytics)
         }
