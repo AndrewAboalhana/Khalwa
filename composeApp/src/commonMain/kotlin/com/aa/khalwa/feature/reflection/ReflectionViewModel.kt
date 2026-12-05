@@ -2,6 +2,7 @@ package com.aa.khalwa.feature.reflection
 
 import androidx.lifecycle.viewModelScope
 import com.aa.khalwa.core.audio.AudioRecorder
+import com.aa.khalwa.core.audio.Transcriber
 import com.aa.khalwa.core.mvi.MviViewModel
 import com.aa.khalwa.data.BookCodes
 import com.aa.khalwa.data.PlanRepository
@@ -23,6 +24,7 @@ class ReflectionViewModel(
     private val plan: PlanRepository,
     private val user: UserRepository,
     private val recorder: AudioRecorder,
+    private val transcriber: Transcriber,
 ) : MviViewModel<ReflectionState, ReflectionIntent, ReflectionEffect>(ReflectionState()) {
 
     private var stop: Stop? = null
@@ -42,7 +44,7 @@ class ReflectionViewModel(
             ReflectionIntent.StopRecording -> stopRecording()
             ReflectionIntent.MicDenied -> setState { copy(showMicDenied = true) }
             ReflectionIntent.DismissSheets ->
-                setState { copy(showMicDenied = false, showRecordFailed = false, confirmDelete = false) }
+                setState { copy(showMicDenied = false, showRecordFailed = false, confirmDelete = false, showTranscribeFailed = false) }
             ReflectionIntent.AskDelete -> setState { copy(confirmDelete = true) }
             ReflectionIntent.ConfirmDelete -> {
                 state.value.audioPath?.let { recorder.delete(it) }
@@ -74,7 +76,16 @@ class ReflectionViewModel(
         timer?.cancel()
         val path = recorder.stop()
         if (path == null) setState { copy(rec = RecState.Idle, seconds = 0, showRecordFailed = true) }
-        else setState { copy(rec = RecState.Recorded, audioPath = path) }
+        else {
+            setState { copy(rec = RecState.Recorded, audioPath = path, transcribing = true) }
+            viewModelScope.launch {
+                val text = try { withContext(Dispatchers.IO) { transcriber.transcribe(path) } } catch (_: Exception) { null }
+                // Ignore a late result if the user deleted or re-recorded in the meantime.
+                if (state.value.audioPath != path) return@launch
+                if (text == null) setState { copy(transcribing = false, showTranscribeFailed = true) }
+                else setState { copy(transcribing = false, text = if (this.text.isBlank()) text else this.text + "\n" + text) }
+            }
+        }
     }
 
     private fun save() {

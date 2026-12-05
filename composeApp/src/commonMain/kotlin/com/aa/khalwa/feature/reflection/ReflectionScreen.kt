@@ -104,6 +104,13 @@ fun ReflectionScreen(stopId: String, onBack: () -> Unit, onDone: () -> Unit) {
                 KhalwaButton("تمام", { vm.onIntent(ReflectionIntent.DismissSheets) })
             }
         }
+        if (state.showTranscribeFailed) {
+            KhalwaSheet(onDismiss = { vm.onIntent(ReflectionIntent.DismissSheets) }) {
+                BasicText("مقدرناش نحوّله لكلام", style = t.titleM.copy(color = c.ink))
+                BasicText("التسجيل محفوظ عندك. تقدر تكتب تأملك بنفسك لو حبيت.", style = t.body.copy(color = c.inkMuted))
+                KhalwaButton("تمام", { vm.onIntent(ReflectionIntent.DismissSheets) })
+            }
+        }
         if (state.confirmDelete) {
             KhalwaSheet(onDismiss = { vm.onIntent(ReflectionIntent.DismissSheets) }) {
                 BasicText("تمسح التسجيل؟", style = t.titleM.copy(color = c.ink))

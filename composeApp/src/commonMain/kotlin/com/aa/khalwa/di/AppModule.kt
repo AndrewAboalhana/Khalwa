@@ -53,7 +53,7 @@ val appModule = module {
     viewModelOf(::LectionaryViewModel)
     viewModelOf(::JourneyViewModel)
     viewModel { params -> ReaderViewModel(params.get(), get(), get(), get()) }
-    viewModel { params -> ReflectionViewModel(params.get(), get(), get(), get()) }
+    viewModel { params -> ReflectionViewModel(params.get(), get(), get(), get(), get()) }
 }
 
 private var started = false

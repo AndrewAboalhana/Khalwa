@@ -16,6 +16,7 @@ targets:
         UILaunchScreen: {}
         CADisableMinimumFrameDurationOnPhone: true
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSSpeechRecognitionUsageDescription: عشان نحوّل تسجيلك لكلام مكتوب. التحويل بيتم على الموبايل.
         NSMicrophoneUsageDescription: عشان تسجّل تأملك بصوتك. الصوت بيتحفظ على موبايلك بس.
     settings:
       base:

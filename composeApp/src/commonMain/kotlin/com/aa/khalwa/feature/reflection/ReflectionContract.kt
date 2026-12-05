@@ -20,6 +20,8 @@ data class ReflectionState(
     val showMicDenied: Boolean = false,   // screen E
     val showRecordFailed: Boolean = false, // screen F
     val confirmDelete: Boolean = false,    // screen S
+    val transcribing: Boolean = false,
+    val showTranscribeFailed: Boolean = false,
     val saving: Boolean = false,
 ) : UiState
 
