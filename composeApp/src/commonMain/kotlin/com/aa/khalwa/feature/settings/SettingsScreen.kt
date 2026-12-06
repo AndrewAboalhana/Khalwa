@@ -160,7 +160,7 @@ fun SettingsScreen(
                         BasicText("إحصائيات مجهولة", style = t.body.copy(color = c.ink), modifier = Modifier.weight(1f))
                         KhalwaSwitch(state.analytics, onChange = { vm.onIntent(SettingsIntent.SetAnalytics(it)) })
                     }
-                    BasicText("بتساعدنا نعرف إيه بيتستخدم. مبنبعتش نصوص ولا تسجيلات ولا أي بيانات عنك.", style = t.bodyS.copy(color = c.inkMuted))
+                    BasicText("بتساعدنا نعرف إيه بيتستخدم. بنبعت عدّادات بسيطة ومعرّف مجهول للتطبيق، ومن غير نصوص ولا تسجيلات.", style = t.bodyS.copy(color = c.inkMuted))
                 }
 
                 BentoCard {
